@@ -1,0 +1,4241 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#141619">
+  <meta name="apple-mobile-web-app-title" content="Blackbox Bomb">
+  <meta name="application-name" content="Blackbox Bomb">
+  <meta name="description" content="Blackbox Bomb — offline pass-the-phone party game with a hidden fuse, escalating heartbeat ticks, 140+ prompts per language, and custom decks.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Blackbox Bomb">
+  <meta property="og:description" content="Pass the phone before the hidden fuse detonates. Heartbeat audio ticks speed up as time nears zero. 100% offline.">
+  <title>Blackbox Bomb</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  color-scheme: dark;
+  --bg: #141619;
+  --surface: #1e2126;
+  --surface-raised: #252930;
+  --surface-sunk: #171a1e;
+  --border: #2f343d;
+  --border-strong: #434954;
+  --ink: #f1eee7;
+  --ink-muted: #9da4af;
+  --ink-dim: #737b86;
+  --ivory: #f2efe8;
+  --ivory-deep: #e2ddd2;
+  --ivory-ink: #141619;
+  --signal: #e24a2b;
+  --signal-deep: #b8371c;
+  --amber: #d49022;
+  --top-gap: 14px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+#update[hidden] { display: none; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.blast-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0;
+  background: var(--signal);
+}
+
+.blast-flash.is-flashing {
+  animation: blast-strobe 780ms steps(2, end) forwards;
+}
+
+.blast-flash.is-penalty {
+  animation: penalty-flash 260ms ease-out forwards;
+}
+
+@keyframes blast-strobe {
+  0% { opacity: 0.96; background: var(--ivory); }
+  20% { opacity: 0.95; background: var(--signal); }
+  40% { opacity: 0.85; background: var(--bg); }
+  60% { opacity: 0.92; background: var(--signal); }
+  80% { opacity: 0.55; background: var(--ivory); }
+  100% { opacity: 0; background: var(--signal); }
+}
+
+@keyframes penalty-flash {
+  0% { opacity: 0.34; background: var(--signal); }
+  100% { opacity: 0; background: var(--signal); }
+}
+
+.app-shell {
+  width: 100%;
+  max-width: 760px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding:
+    calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+    max(16px, env(safe-area-inset-right, 0px))
+    max(20px, env(safe-area-inset-bottom, 0px))
+    max(16px, env(safe-area-inset-left, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.brand strong {
+  font-size: clamp(0.95rem, 3.8vw, 1.08rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.version-line {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.version-line small { font-size: inherit; font-family: var(--mono); }
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.icon-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease, transform 80ms ease;
+}
+
+.icon-btn:hover { background: var(--surface-raised); border-color: var(--border-strong); }
+.icon-btn:active { transform: translateY(1px); }
+.icon-btn:focus-visible { outline: 2px solid var(--ivory); outline-offset: 2px; }
+
+.help-btn {
+  font-family: var(--mono);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+#language {
+  height: 44px;
+  max-width: 84px;
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+@media (min-width: 480px) {
+  #language { max-width: 112px; padding: 0 8px; font-size: 0.82rem; }
+}
+
+#language:focus-visible { outline: 2px solid var(--ivory); outline-offset: 2px; }
+
+/* Stage & Screens */
+.stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Setup Panels */
+.instrument-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.section-head h2 {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+
+.meta-num {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+.pack-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pack-btn {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 68px;
+  padding: 12px 13px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunk);
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+  min-width: 0;
+}
+
+.pack-btn:hover { background: var(--surface-raised); border-color: var(--border-strong); }
+.pack-btn.active {
+  background: var(--ivory);
+  color: var(--ivory-ink);
+  border-color: var(--ivory);
+}
+
+.pack-btn strong {
+  font-size: 0.94rem;
+  font-weight: 650;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.pack-btn .pack-meta {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.pack-btn.active .pack-meta { color: #4c5056; }
+
+.setup-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 640px) {
+  .pack-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .setup-row { grid-template-columns: 1.15fr 1fr; }
+}
+
+.fuse-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.seg-btn {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 58px;
+  padding: 10px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunk);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.86rem;
+  text-align: center;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.mode-grid .seg-btn {
+  flex-direction: row;
+  gap: 7px;
+  font-size: 0.84rem;
+}
+
+.seg-btn strong { font-size: 0.9rem; font-weight: 650; }
+.seg-btn:hover { background: var(--surface-raised); border-color: var(--border-strong); }
+.seg-btn.active {
+  background: var(--ivory);
+  color: var(--ivory-ink);
+  border-color: var(--ivory);
+}
+.seg-btn.active .meta-num { color: #4c5056; }
+
+.record-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunk);
+  font-size: 0.86rem;
+}
+
+.record-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-muted);
+}
+
+.record-strip strong {
+  color: var(--ivory);
+  font-size: 1rem;
+}
+
+.start-dock {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 6px;
+}
+
+.btn-arm {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 62px;
+  padding: 14px 20px;
+  border: 1px solid var(--signal);
+  border-radius: var(--radius-md);
+  background: var(--signal);
+  color: #fff;
+  font: inherit;
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--signal-deep);
+  transition: transform 70ms ease, box-shadow 70ms ease, background 120ms ease;
+}
+
+.btn-arm:hover { background: #ec5536; }
+.btn-arm:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--signal-deep); }
+.btn-arm:focus-visible { outline: 2px solid var(--ivory); outline-offset: 2px; }
+
+.key-hint {
+  margin: 0;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--ink-dim);
+  overflow-wrap: anywhere;
+}
+
+/* ==================== ACTIVE PLAY ==================== */
+.screen-play {
+  gap: 14px;
+  justify-content: space-between;
+}
+
+.play-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hud-left, .hud-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.armed-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-muted);
+  transition: transform 90ms ease, background 180ms ease;
+}
+
+.pulse-dot.beat { transform: scale(1.45); }
+.armed-badge[data-tension="low"] .pulse-dot { background: var(--ivory); }
+.armed-badge[data-tension="mid"] .pulse-dot { background: var(--amber); }
+.armed-badge[data-tension="high"] .pulse-dot { background: var(--signal); }
+.armed-badge[data-tension="high"] { border-color: rgba(226, 74, 43, 0.55); }
+
+.range-chip {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  padding: 5px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-sunk);
+}
+
+.relay-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1rem;
+  font-weight: 700;
+  min-width: 60px;
+  justify-content: center;
+}
+
+.hud-abort-btn {
+  appearance: none;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.hud-abort-btn:hover { color: var(--ink); border-color: var(--border-strong); background: var(--surface); }
+
+/* Centerpiece Radial Dial + Ceramic Ivory Prompt Card */
+.dial-housing {
+  position: relative;
+  flex: 1;
+  min-height: 290px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-sunk);
+  overflow: hidden;
+  transition: border-color 180ms ease;
+}
+
+.dial-housing[data-tension="mid"] { border-color: rgba(212, 144, 34, 0.48); }
+.dial-housing[data-tension="high"] { border-color: rgba(226, 74, 43, 0.72); }
+.dial-housing.is-penalized { border-color: var(--signal); }
+
+.dial-svg {
+  position: absolute;
+  width: min(92vw, 390px);
+  height: min(92vw, 390px);
+  pointer-events: none;
+}
+
+.dial-track {
+  fill: none;
+  stroke: #262b33;
+  stroke-width: 1.5;
+}
+
+.dial-tick {
+  stroke: #3f4651;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.dial-tick-major {
+  stroke: #6f7784;
+  stroke-width: 2.2;
+}
+
+.pulse-ring {
+  fill: none;
+  stroke: rgba(242, 239, 232, 0.16);
+  stroke-width: 2;
+  transform-origin: 160px 160px;
+  transform: scale(0.95);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease, stroke 180ms ease;
+  opacity: 0.35;
+}
+
+.pulse-ring-outer {
+  stroke-width: 1.4;
+  opacity: 0.2;
+}
+
+.dial-housing[data-tension="mid"] .pulse-ring { stroke: rgba(212, 144, 34, 0.52); }
+.dial-housing[data-tension="high"] .pulse-ring { stroke: rgba(226, 74, 43, 0.72); }
+
+.dial-housing.is-beat .pulse-ring {
+  transform: scale(1.06);
+  opacity: 0.92;
+}
+
+.dial-housing.is-beat .pulse-ring-outer {
+  transform: scale(1.1);
+  opacity: 0.58;
+}
+
+.prompt-card {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 490px);
+  min-height: 196px;
+  padding: 18px 22px;
+  border-radius: var(--radius-md);
+  background: var(--ivory);
+  color: var(--ivory-ink);
+  border: 1px solid #d5d0c4;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.34);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  transition: transform 140ms ease;
+}
+
+.prompt-card.is-swap {
+  transform: translateY(-4px);
+}
+
+.prompt-meta-row, .prompt-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card-tag {
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #535861;
+}
+
+.pass-tag {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.prompt-text {
+  font-size: clamp(1.38rem, 5.2vw, 2.08rem);
+  font-weight: 750;
+  line-height: 1.28;
+  letter-spacing: -0.015em;
+  text-align: center;
+  overflow-wrap: anywhere;
+  padding: 6px 2px;
+  user-select: text;
+}
+
+.fuse-hidden-label {
+  font-size: 0.76rem;
+  color: #5b6068;
+  overflow-wrap: anywhere;
+}
+
+.penalty-badge {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--signal);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+/* Tactile Control Deck */
+.control-deck {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.btn-pass {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  align-self: flex-end;
+  min-height: 46px;
+  padding: 10px 18px;
+  border: 1px solid rgba(226, 74, 43, 0.6);
+  border-radius: var(--radius-sm);
+  background: rgba(226, 74, 43, 0.08);
+  color: #f48b76;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 120ms ease, transform 70ms ease;
+}
+
+.btn-pass:hover { background: rgba(226, 74, 43, 0.18); }
+.btn-pass:active { transform: translateY(1px); }
+
+.pass-cost {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(226, 74, 43, 0.2);
+  color: #ffb8aa;
+}
+
+.btn-next {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 112px;
+  padding: 18px 22px;
+  border: 1px solid #d5d0c4;
+  border-radius: var(--radius-md);
+  background: var(--ivory);
+  color: var(--ivory-ink);
+  font: inherit;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #b7b1a4;
+  transition: transform 65ms ease, box-shadow 65ms ease, background 100ms ease;
+  touch-action: manipulation;
+}
+
+.btn-next:hover { background: #fbf9f4; }
+.btn-next:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #b7b1a4;
+  background: var(--ivory-deep);
+}
+.btn-next:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+
+.next-label-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: clamp(1.25rem, 5vw, 1.56rem);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.btn-next small {
+  font-size: 0.82rem;
+  color: #555a62;
+  font-weight: 500;
+}
+
+/* ==================== DETONATION ==================== */
+.screen-boom {
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.boom-card {
+  background: var(--surface);
+  border: 1px solid rgba(226, 74, 43, 0.72);
+  border-radius: var(--radius-lg);
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.boom-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+}
+
+.boom-icon { color: var(--signal); }
+
+.boom-head h2 {
+  margin: 0;
+  font-size: clamp(1.7rem, 7vw, 2.3rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--signal);
+}
+
+.boom-sub {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--ink-muted);
+}
+
+.record-pill {
+  margin-top: 4px;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--ivory);
+  color: var(--ivory-ink);
+}
+
+.caught-box {
+  background: var(--surface-sunk);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: center;
+}
+
+.caught-label {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.caught-prompt {
+  font-size: 1.18rem;
+  line-height: 1.32;
+  overflow-wrap: anywhere;
+}
+
+.boom-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.stat-tile {
+  background: var(--surface-sunk);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  min-width: 0;
+}
+
+.stat-tile.stat-primary { border-color: var(--ivory); }
+
+.stat-tile strong {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.35rem;
+  color: var(--ink);
+}
+
+.stat-tile span {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+
+.boom-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+}
+
+.boom-meta-row strong { color: var(--ivory); font-size: 1rem; }
+
+.boom-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.boom-sub-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.btn-secondary, .btn-ghost {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-secondary {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.btn-secondary:hover { background: var(--surface-raised); }
+
+.btn-ghost {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink-muted);
+}
+
+.btn-ghost:hover { color: var(--ink); background: var(--surface); }
+
+/* Toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(24px, env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 120;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--ivory);
+  color: var(--ivory-ink);
+  font-size: 0.86rem;
+  font-weight: 650;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+
+/* Help Dialog */
+dialog {
+  width: min(92vw, 520px);
+  max-height: 86dvh;
+  padding: 20px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  overflow-y: auto;
+}
+
+dialog::backdrop { background: rgba(0, 0, 0, 0.68); }
+
+dialog form[method="dialog"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+dialog h2 { margin: 0; font-size: 1.12rem; }
+dialog h3 { margin: 14px 0 6px; font-size: 0.94rem; color: var(--ivory); }
+dialog p { margin: 6px 0; font-size: 0.88rem; line-height: 1.5; color: var(--ink-muted); overflow-wrap: anywhere; }
+
+dialog #close {
+  appearance: none;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunk);
+  color: var(--ink);
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.dialog-block {
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.dialog-note {
+  font-size: 0.8rem !important;
+  color: var(--ink-dim) !important;
+}
+
+.dialog-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#customWordsInput {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunk);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88rem;
+  resize: vertical;
+}
+
+.custom-actions {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.meta-line { font-size: 0.8rem; color: var(--ink-muted); }
+
+#update {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#offline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunk);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+#offline small { color: var(--ink-muted); font-family: var(--mono); font-size: 0.76rem; }
+
+#versions {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunk);
+}
+
+#versions summary { cursor: pointer; font-size: 0.9rem; font-weight: 600; }
+.current-version { margin-top: 8px; font-size: 0.84rem; color: var(--ink-muted); }
+#pastVersions { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+#pastVersions li { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.84rem; }
+#pastVersions li span { display: flex; gap: 10px; }
+#pastVersions a { color: var(--ivory); }
+
+.dir-link-row a, dialog footer a { color: var(--ivory); font-size: 0.85rem; }
+dialog footer { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+dialog footer pre {
+  white-space: pre-wrap;
+  font-size: 0.72rem;
+  background: var(--surface-sunk);
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blast-flash.is-flashing { animation: none; opacity: 0.45; transition: opacity 220ms ease; }
+  .pulse-ring, .pulse-dot, .prompt-card, .btn-arm, .btn-next { transition: none; }
+}
+</style>
+</head>
+<body>
+  <div id="blastFlash" class="blast-flash" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="topbar" id="topbar">
+      <div class="brand">
+        <strong id="appTitle">Blackbox Bomb</strong>
+        <span class="version-line" dir="ltr"><small id="version"></small><span> · Beta</span><span> by TaiOne</span></span>
+      </div>
+      <div class="topbar-actions">
+        <button id="btnSound" class="icon-btn" type="button" aria-label="Sound on" aria-pressed="true">
+          <svg id="iconSoundOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5 6 9H2v6h4l5 4V5Z"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg id="iconSoundOff" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <path d="M11 5 6 9H2v6h4l5 4V5Z"/>
+            <path d="m22 9-6 6"/>
+            <path d="m16 9 6 6"/>
+          </svg>
+        </button>
+        <button id="btnShareTop" class="icon-btn" type="button" aria-label="Share">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12"/>
+            <path d="m7 8 5-5 5 5"/>
+            <path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>
+          </svg>
+        </button>
+        <select id="language" aria-label="Language"></select>
+        <button id="help" class="icon-btn help-btn" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <main id="stage" class="stage">
+      <!-- ==================== SETUP ==================== -->
+      <section id="screenSetup" class="screen screen-setup" aria-labelledby="packHeading">
+        <div class="instrument-panel">
+          <div class="section-head">
+            <h2 id="packHeading" data-text="pickPack">Prompt Deck</h2>
+            <span id="deckCountMeta" class="meta-num" dir="ltr">140</span>
+          </div>
+          <div id="packGrid" class="pack-grid" role="radiogroup" aria-labelledby="packHeading"></div>
+        </div>
+
+        <div class="setup-row">
+          <div class="instrument-panel">
+            <div class="section-head">
+              <h2 id="fuseHeading" data-text="fuseLabel">Hidden Fuse Range</h2>
+            </div>
+            <div id="fuseGroup" class="fuse-grid" role="radiogroup" aria-labelledby="fuseHeading">
+              <button type="button" class="seg-btn" data-fuse="fast" role="radio" aria-checked="false">
+                <strong data-text="fuseFast">Fast</strong>
+                <span class="meta-num" dir="ltr">15–30s</span>
+              </button>
+              <button type="button" class="seg-btn active" data-fuse="standard" role="radio" aria-checked="true">
+                <strong data-text="fuseStandard">Standard</strong>
+                <span class="meta-num" dir="ltr">20–45s</span>
+              </button>
+              <button type="button" class="seg-btn" data-fuse="torture" role="radio" aria-checked="false">
+                <strong data-text="fuseTorture">Torture</strong>
+                <span class="meta-num" dir="ltr">30–60s</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="instrument-panel">
+            <div class="section-head">
+              <h2 id="turnModeHeading" data-text="turnModeLabel">Prompt Flow</h2>
+            </div>
+            <div id="turnModeGroup" class="mode-grid" role="radiogroup" aria-labelledby="turnModeHeading">
+              <button type="button" class="seg-btn active" data-turn-mode="perTurn" role="radio" aria-checked="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                  <path d="M3 3v5h5"/>
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                  <path d="M16 16h5v5"/>
+                </svg>
+                <span data-text="turnPerTurn">New per turn</span>
+              </button>
+              <button type="button" class="seg-btn" data-turn-mode="samePrompt" role="radio" aria-checked="false">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="4" y="6" width="16" height="12" rx="2"/>
+                  <path d="M8 12h8"/>
+                </svg>
+                <span data-text="turnSame">Same prompt relay</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="recordStrip" class="record-strip" hidden>
+          <span class="record-label">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2Z"/>
+            </svg>
+            <span data-text="bestStreakLabel">Best Streak</span>
+          </span>
+          <strong id="bestStreakValue" class="meta-num" dir="ltr">0</strong>
+        </div>
+
+        <div class="start-dock">
+          <button id="btnStart" class="btn-arm" type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/>
+              <circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/>
+            </svg>
+            <span data-text="armStart">Arm &amp; Start</span>
+          </button>
+          <p class="key-hint" data-text="keyHint">Keys: Space / Enter Next · P Pass (−3s) · Esc Abort</p>
+        </div>
+      </section>
+
+      <!-- ==================== ACTIVE PLAY (HIDDEN FUSE) ==================== -->
+      <section id="screenPlay" class="screen screen-play" hidden>
+        <div class="play-hud">
+          <div class="hud-left">
+            <span id="armedBadge" class="armed-badge" data-tension="low">
+              <span id="pulseDot" class="pulse-dot" aria-hidden="true"></span>
+              <span data-text="armedStatus">ARMED</span>
+            </span>
+            <span id="playRangeBadge" class="range-chip" dir="ltr">20–45s</span>
+          </div>
+          <div class="hud-right" dir="ltr">
+            <span class="relay-counter" aria-live="polite">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"/>
+                <path d="m13 6 6 6-6 6"/>
+              </svg>
+              <strong id="playPasses">00</strong>
+            </span>
+            <button id="btnAbort" class="hud-abort-btn" type="button" aria-label="Abort">
+              <span data-text="abort">Abort</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="dialHousing" class="dial-housing" data-tension="low">
+          <svg class="dial-svg" viewBox="0 0 320 320" aria-hidden="true">
+            <circle cx="160" cy="160" r="146" class="dial-track"/>
+            <g id="dialTicks"></g>
+            <circle id="pulseRingA" cx="160" cy="160" r="118" class="pulse-ring"/>
+            <circle id="pulseRingB" cx="160" cy="160" r="134" class="pulse-ring pulse-ring-outer"/>
+          </svg>
+
+          <div id="promptCard" class="prompt-card" role="region" aria-live="polite">
+            <div class="prompt-meta-row">
+              <span id="playPackBadge" class="card-tag"></span>
+              <span id="passCounterBadge" class="card-tag pass-tag" dir="ltr">PASS 00</span>
+            </div>
+            <div id="promptText" class="prompt-text">—</div>
+            <div class="prompt-foot">
+              <span class="fuse-hidden-label" data-text="hiddenFuseNote">Time hidden · Follow the heartbeat</span>
+              <span id="penaltyBadge" class="penalty-badge" dir="ltr" hidden>−3s</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-deck">
+          <button id="btnPass" class="btn-pass" type="button">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M13 5 20 12 13 19"/>
+              <path d="M6 5 13 12 6 19"/>
+            </svg>
+            <span data-text="passBtn">PASS</span>
+            <span class="pass-cost" dir="ltr">−3s</span>
+          </button>
+
+          <button id="btnNext" class="btn-next" type="button">
+            <span class="next-label-row">
+              <span data-text="nextBtn">NEXT PLAYER</span>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"/>
+                <path d="m12 5 7 7-7 7"/>
+              </svg>
+            </span>
+            <small id="nextSubLabel" data-text="nextSubNew">Swap prompt &amp; hand off</small>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== DETONATION ==================== -->
+      <section id="screenBoom" class="screen screen-boom" hidden aria-labelledby="boomHeading">
+        <div class="boom-card">
+          <div class="boom-head">
+            <svg class="boom-icon" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 7v5"/>
+              <circle cx="12" cy="16" r="1" fill="currentColor" stroke="none"/>
+            </svg>
+            <h2 id="boomHeading" data-text="boomTitle">DETONATED</h2>
+            <p class="boom-sub" data-text="boomSub">The blackbox reached zero</p>
+            <span id="newRecordPill" class="record-pill" hidden data-text="newRecord">NEW RECORD</span>
+          </div>
+
+          <div class="caught-box">
+            <span class="caught-label" data-text="caughtPromptLabel">Final Prompt</span>
+            <strong id="boomPrompt" class="caught-prompt">—</strong>
+          </div>
+
+          <div class="boom-stats" dir="ltr">
+            <div class="stat-tile stat-primary">
+              <strong id="boomPasses">0</strong>
+              <span data-text="survivedLabel">Survived Passes</span>
+            </div>
+            <div class="stat-tile">
+              <strong id="boomPenalties">0</strong>
+              <span data-text="penaltiesLabel">PASS Penalties</span>
+            </div>
+            <div class="stat-tile">
+              <strong id="boomDuration">0.0s</strong>
+              <span data-text="trueFuseLabel">Actual Fuse</span>
+            </div>
+          </div>
+
+          <div class="boom-meta-row">
+            <span data-text="bestStreakLabel">Best Streak</span>
+            <strong id="boomBest" class="meta-num" dir="ltr">0</strong>
+          </div>
+        </div>
+
+        <div class="boom-actions">
+          <button id="btnPlayAgain" class="btn-arm" type="button" data-text="playAgain">Play Again</button>
+          <div class="boom-sub-actions">
+            <button id="btnBackSetup" class="btn-secondary" type="button" data-text="backSetup">Change Setup</button>
+            <button id="btnShareBoom" class="btn-secondary" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12"/>
+                <path d="m7 8 5-5 5 5"/>
+                <path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>
+              </svg>
+              <span data-text="shareRecap">Share Result</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="dialog-block">
+      <h3 data-text="howTitle">How to Play</h3>
+      <p data-text="howText"></p>
+      <p class="dialog-note" data-text="promptLangNote"></p>
+    </section>
+
+    <section class="dialog-block">
+      <div class="dialog-row-head">
+        <h3 data-text="customTitle">Custom Prompt Deck</h3>
+        <span id="customCountLabel" class="meta-num" dir="ltr">0</span>
+      </div>
+      <p data-text="customDesc"></p>
+      <textarea id="customWordsInput" rows="5" data-placeholder="customPlaceholder" placeholder="Something inside a glovebox"></textarea>
+      <div class="custom-actions">
+        <button id="btnSaveCustom" class="btn-secondary" type="button" data-text="customSave">Save Deck</button>
+        <button id="btnClearCustom" class="btn-ghost" type="button" data-text="clear">Clear</button>
+        <span id="customStatus" class="meta-line" role="status"></span>
+      </div>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+    </footer>
+  </dialog>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "Blackbox Bomb",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "directoryLink": "More free offline tools",
+    "share": "Share",
+    "soundOn": "Sound on",
+    "soundOff": "Sound off",
+    "copied": "Copied",
+    "pickPack": "Prompt Deck",
+    "packMix": "All Mixed",
+    "packDinner": "Dinner & Drinks",
+    "packRoadtrip": "Camp & Roadtrip",
+    "packFamily": "Family & Kids",
+    "packSpeed": "Rapid Categories",
+    "packCustom": "Custom Deck",
+    "cardsUnit": "prompts",
+    "fuseLabel": "Hidden Fuse Range",
+    "fuseFast": "Fast",
+    "fuseStandard": "Standard",
+    "fuseTorture": "Torture",
+    "turnModeLabel": "Prompt Flow",
+    "turnPerTurn": "New per turn",
+    "turnSame": "Same prompt relay",
+    "bestStreakLabel": "Best Streak",
+    "passesUnit": "passes",
+    "armStart": "Arm & Start",
+    "emptyCustom": "Add custom prompts in ? first",
+    "keyHint": "Keys: Space / Enter Next · P Pass (−3s) · Esc Abort",
+    "armedStatus": "ARMED",
+    "hiddenFuseNote": "Time hidden · Follow the heartbeat",
+    "passCountLabel": "PASS",
+    "penaltyFlash": "−3s",
+    "passBtn": "PASS",
+    "nextBtn": "NEXT PLAYER",
+    "nextSubNew": "Swap prompt & hand off",
+    "nextSubSame": "Keep prompt & hand off",
+    "abort": "Abort",
+    "boomTitle": "DETONATED",
+    "boomSub": "The blackbox reached zero",
+    "caughtPromptLabel": "Final Prompt",
+    "survivedLabel": "Survived Passes",
+    "penaltiesLabel": "PASS Penalties",
+    "trueFuseLabel": "Actual Fuse",
+    "newRecord": "NEW RECORD",
+    "playAgain": "Play Again",
+    "backSetup": "Change Setup",
+    "shareRecap": "Share Result",
+    "customTitle": "Custom Prompt Deck",
+    "customDesc": "Enter one prompt per line (saved only on this device).",
+    "customPlaceholder": "Something inside a glovebox\nA movie everyone quotes\nWorst pizza topping",
+    "customSave": "Save Deck",
+    "customSaved": "Custom deck saved",
+    "customCleared": "Custom deck cleared",
+    "howTitle": "How to Play",
+    "howText": "Pick a deck and hidden fuse range. Exact remaining time is never shown—only the heartbeat tick and pulse ring speed up as detonation nears. Give one answer, tap the giant NEXT PLAYER bar, and pass the phone. Stuck? Tap PASS to swap prompts immediately, but the fuse drops by 3 seconds.",
+    "promptLangNote": "Built-in prompts: English & Traditional Chinese."
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "appTitle": "黑盒子定時炸彈",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "目前已是最新版本。",
+    "updated": "已下載新版，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認網路連線後再試。",
+    "directoryLink": "更多免費離線工具",
+    "share": "分享",
+    "soundOn": "音效已開",
+    "soundOff": "音效已關",
+    "copied": "已複製",
+    "pickPack": "選擇題庫",
+    "packMix": "全部混合",
+    "packDinner": "飯局微醺",
+    "packRoadtrip": "露營車上無酒精",
+    "packFamily": "家庭親子",
+    "packSpeed": "極速分類",
+    "packCustom": "自訂題庫",
+    "cardsUnit": "題",
+    "fuseLabel": "隱藏引爆區間",
+    "fuseFast": "極速",
+    "fuseStandard": "標準",
+    "fuseTorture": "折磨",
+    "turnModeLabel": "換題節奏",
+    "turnPerTurn": "每棒換題",
+    "turnSame": "同題接龍",
+    "bestStreakLabel": "最長連勝紀錄",
+    "passesUnit": "棒",
+    "armStart": "裝填引信 · 開始",
+    "emptyCustom": "請先到「？」新增自訂題目",
+    "keyHint": "快捷鍵：空白鍵 / Enter 下一位 · P PASS（−3s） · Esc 終止",
+    "armedStatus": "引信啟動",
+    "hiddenFuseNote": "剩餘秒數已隱藏 · 憑心跳與脈動判斷",
+    "passCountLabel": "PASS",
+    "penaltyFlash": "−3s",
+    "passBtn": "PASS",
+    "nextBtn": "下一位",
+    "nextSubNew": "換題並交給旁邊的人",
+    "nextSubSame": "保留同題交給旁邊的人",
+    "abort": "終止",
+    "boomTitle": "引爆！",
+    "boomSub": "黑盒子已倒數歸零",
+    "caughtPromptLabel": "引爆當下題目",
+    "survivedLabel": "存活接力",
+    "penaltiesLabel": "PASS 懲罰",
+    "trueFuseLabel": "真實引爆時間",
+    "newRecord": "新紀錄",
+    "playAgain": "再來一局",
+    "backSetup": "換題庫設定",
+    "shareRecap": "分享戰績",
+    "customTitle": "自訂題庫",
+    "customDesc": "每行輸入一題，僅保存在這台裝置的瀏覽器本機空間。",
+    "customPlaceholder": "冷凍庫裡會出現的東西\n最怕被問到的過年問題\n露營忘記帶會崩潰的裝備",
+    "customSave": "儲存題庫",
+    "customSaved": "已儲存自訂題庫",
+    "customCleared": "已清除自訂題庫",
+    "howTitle": "玩法說明",
+    "howText": "選好題庫與隱藏引爆區間即可開局。畫面絕不顯示精準剩餘秒數，只能靠逐漸加速的機械滴答心跳音與脈動光環逼近高潮。回答完畢按下整面下方超大「下一位」鍵再傳給旁邊的人；卡詞可按「PASS（−3s）」，立刻換題但隱藏引信直接縮短 3 秒。",
+    "promptLangNote": "內建題庫提供繁體中文與英文。"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "appTitle": "黑盒子定时炸弹",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "在新标签页打开固定版本并单独保存设置，或下载 HTML 文件，不影响当前应用。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "加载中…",
+    "pastEmpty": "暂无可用旧版本。",
+    "pastUnavailable": "无法加载，请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 点“⋮”，选择“安装”或“添加到主屏幕”，按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "联网打开或刷新时，浏览器会自动检查并应用新版本。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "另存当前版本为离线 HTML。下载不会更新已安装版本。如需新版请更新后重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。如需新版请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版本。",
+    "updated": "已下载新版，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "directoryLink": "更多免费离线工具",
+    "share": "分享",
+    "soundOn": "音效已开",
+    "soundOff": "音效已关",
+    "copied": "已复制",
+    "pickPack": "选择题库",
+    "packMix": "全部混合",
+    "packDinner": "饭局微醺",
+    "packRoadtrip": "露营车载无酒精",
+    "packFamily": "家庭亲子",
+    "packSpeed": "极速分类",
+    "packCustom": "自定义题库",
+    "cardsUnit": "题",
+    "fuseLabel": "隐藏引爆区间",
+    "fuseFast": "极速",
+    "fuseStandard": "标准",
+    "fuseTorture": "折磨",
+    "turnModeLabel": "换题节奏",
+    "turnPerTurn": "每棒换题",
+    "turnSame": "同题接龙",
+    "bestStreakLabel": "最长连胜纪录",
+    "passesUnit": "棒",
+    "armStart": "装填引信 · 开始",
+    "emptyCustom": "请先在“？”中添加自定义题目",
+    "keyHint": "快捷键：空格 / Enter 下一位 · P PASS（−3s） · Esc 终止",
+    "armedStatus": "引信启动",
+    "hiddenFuseNote": "剩余秒数已隐藏 · 凭心跳与脉动判断",
+    "passCountLabel": "PASS",
+    "penaltyFlash": "−3s",
+    "passBtn": "PASS",
+    "nextBtn": "下一位",
+    "nextSubNew": "换题并交给旁边的人",
+    "nextSubSame": "保留同题交给旁边的人",
+    "abort": "终止",
+    "boomTitle": "引爆！",
+    "boomSub": "黑盒子已倒数归零",
+    "caughtPromptLabel": "引爆当下题目",
+    "survivedLabel": "存活接力",
+    "penaltiesLabel": "PASS 惩罚",
+    "trueFuseLabel": "真实引爆时间",
+    "newRecord": "新纪录",
+    "playAgain": "再来一局",
+    "backSetup": "换题库设置",
+    "shareRecap": "分享战绩",
+    "customTitle": "自定义题库",
+    "customDesc": "每行输入一题，仅保存在本机浏览器。",
+    "customPlaceholder": "冷冻库里会出现的东西\n聚餐最怕听到的提问",
+    "customSave": "保存题库",
+    "customSaved": "已保存自定义题库",
+    "customCleared": "已清除自定义题库",
+    "howTitle": "玩法说明",
+    "howText": "选好题库和隐藏引爆区间即可开始。界面不显示精准剩余秒数，仅通过加速滴答心跳音和光环脉动提示紧迫感。答完点击下方超大“下一位”按钮再传递；卡壳可点“PASS（−3s）”，立即换题但引信缩短 3 秒。",
+    "promptLangNote": "内置题库提供中文与英文。"
+  },
+  "ja": {
+    "name": "日本語",
+    "appTitle": "シークレット時限爆弾",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "古いバージョンを別設定で新しいタブに開くか、HTML をダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "保存",
+    "pastAll": "すべて表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "以前のバージョンはありません。",
+    "pastUnavailable": "接続を確認してから履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動検出",
+    "help": "ヘルプ",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome の ⋮ メニューから「インストール」または「ホーム画面に追加」を選択。",
+    "download": "オフライン HTML をダウンロード",
+    "browserUpdates": "ブラウザで開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新されます。",
+    "downloadHelp": "現在のバージョンをオフライン HTML として保存します。インストール版は更新されません。",
+    "fixedVersion": "オフライン HTML はオンラインでも自動更新されません。最新版は再ダウンロードしてください。",
+    "author": "TaiOne は台湾と同じ響きです。小さな道具が日常を少しでも楽にしたら嬉しいです。",
+    "clear": "クリア",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新バージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新に失敗しました。通信環境を確認してください。",
+    "directoryLink": "その他の無料オフラインツール",
+    "share": "共有",
+    "soundOn": "サウンドオン",
+    "soundOff": "サウンドオフ",
+    "copied": "コピーしました",
+    "pickPack": "お題パック",
+    "packMix": "オールミックス",
+    "packDinner": "飲み会トーク",
+    "packRoadtrip": "キャンプ・ドライブ",
+    "packFamily": "ファミリー",
+    "packSpeed": "スピード連想",
+    "packCustom": "カスタム",
+    "cardsUnit": "問",
+    "fuseLabel": "シークレット起爆範囲",
+    "fuseFast": "高速",
+    "fuseStandard": "標準",
+    "fuseTorture": "ロング",
+    "turnModeLabel": "お題切替",
+    "turnPerTurn": "毎回チェンジ",
+    "turnSame": "同じお題でリレー",
+    "bestStreakLabel": "最高記録",
+    "passesUnit": "回",
+    "armStart": "セットして開始",
+    "emptyCustom": "先に「?」からお題を追加してください",
+    "keyHint": "キー：Space / Enter 次へ · P パス (−3s) · Esc 中止",
+    "armedStatus": "作動中",
+    "hiddenFuseNote": "残り時間は非表示 · 鼓動音で判断",
+    "passCountLabel": "PASS",
+    "penaltyFlash": "−3s",
+    "passBtn": "PASS",
+    "nextBtn": "次の人へ",
+    "nextSubNew": "お題を変えて渡す",
+    "nextSubSame": "同じお題で渡す",
+    "abort": "中止",
+    "boomTitle": "爆発！",
+    "boomSub": "カウントがゼロになりました",
+    "caughtPromptLabel": "最後のお題",
+    "survivedLabel": "パス回数",
+    "penaltiesLabel": "PASS 回数",
+    "trueFuseLabel": "実際の起爆時間",
+    "newRecord": "新記録",
+    "playAgain": "もう一回",
+    "backSetup": "設定に戻る",
+    "shareRecap": "結果を共有",
+    "customTitle": "カスタムお題",
+    "customDesc": "1行に1問入力（この端末のみに保存）。",
+    "customPlaceholder": "冷蔵庫によくあるもの\n旅行で忘れがちな物",
+    "customSave": "保存",
+    "customSaved": "保存しました",
+    "customCleared": "削除しました",
+    "howTitle": "遊び方",
+    "howText": "残り秒数は表示されません。速くなる鼓動音とリングだけを頼りに答えて「次の人へ」を押して渡しましょう。詰まったら PASS（−3秒）。",
+    "promptLangNote": "内蔵お題は英語・繁体字中国語です。"
+  },
+  "ko": {
+    "name": "한국어",
+    "appTitle": "시크릿 시한폭탄",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전을 새 탭에서 별도 설정으로 열거나 HTML로 저장할 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 보기",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결 후 다시 열어 주세요.",
+    "language": "언어",
+    "auto": "자동 감지",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가.",
+    "installAndroid": "Chrome ⋮ 메뉴에서 설치 또는 홈 화면에 추가 선택.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치 앱은 ‘업데이트 확인 및 설치’를 누를 때만 갱신됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 갱신되지 않습니다.",
+    "fixedVersion": "오프라인 HTML은 자동 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만(Taiwan)과 비슷한 발음입니다. 작은 도구가 도움이 되길 바랍니다.",
+    "clear": "지우기",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "다음 실행 시 새 버전이 적용됩니다.",
+    "updateFailed": "업데이트 실패. 연결을 확인하세요.",
+    "directoryLink": "더 많은 무료 오프라인 도구",
+    "share": "공유",
+    "soundOn": "소리 켜짐",
+    "soundOff": "소리 꺼짐",
+    "copied": "복사됨",
+    "pickPack": "주제 팩",
+    "packMix": "전체 혼합",
+    "packDinner": "술자리·회식",
+    "packRoadtrip": "캠핑·드라이브",
+    "packFamily": "가족·아이",
+    "packSpeed": "스피드 분류",
+    "packCustom": "내 주제",
+    "cardsUnit": "문제",
+    "fuseLabel": "숨김 타이머 범위",
+    "fuseFast": "빠름",
+    "fuseStandard": "표준",
+    "fuseTorture": "극한",
+    "turnModeLabel": "주제 전환",
+    "turnPerTurn": "차례마다 교체",
+    "turnSame": "같은 주제 릴레이",
+    "bestStreakLabel": "최고 기록",
+    "passesUnit": "회",
+    "armStart": "시작하기",
+    "emptyCustom": "먼저 ? 메뉴에서 주제를 추가하세요",
+    "keyHint": "키: Space / Enter 다음 · P 패스 (−3s) · Esc 종료",
+    "armedStatus": "작동 중",
+    "hiddenFuseNote": "남은 시간 숨김 · 심장박동 소리로 판단",
+    "passCountLabel": "PASS",
+    "penaltyFlash": "−3s",
+    "passBtn": "PASS",
+    "nextBtn": "다음 사람",
+    "nextSubNew": "주제 바꾸고 넘기기",
+    "nextSubSame": "같은 주제로 넘기기",
+    "abort": "중단",
+    "boomTitle": "폭발!",
+    "boomSub": "시간이 끝났습니다",
+    "caughtPromptLabel": "마지막 주제",
+    "survivedLabel": "통과 횟수",
+    "penaltiesLabel": "PASS 횟수",
+    "trueFuseLabel": "실제 타이머 시간",
+    "newRecord": "신기록",
+    "playAgain": "다시 하기",
+    "backSetup": "설정 변경",
+    "shareRecap": "결과 공유",
+    "customTitle": "내 주제 목록",
+    "customDesc": "한 줄에 하나씩 입력 (이 기기에만 저장).",
+    "customPlaceholder": "냉장고에서 꼭 나오는 것\n여행에서 자주 잊는 물건",
+    "customSave": "저장",
+    "customSaved": "저장 완료",
+    "customCleared": "삭제 완료",
+    "howTitle": "게임 방법",
+    "howText": "정확한 남은 시간은 보이지 않습니다. 빨라지는 틱 소리와 링에 맞춰 답한 뒤 ‘다음 사람’을 눌러 넘기세요. PASS는 3초 단축됩니다.",
+    "promptLangNote": "기본 주제는 영어 및 번체 중국어로 제공됩니다."
+  },
+  "es": {
+    "name": "Español",
+    "appTitle": "Bomba Secreta",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión anterior en otra pestaña con ajustes separados o descarga su archivo HTML.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "Sin versiones anteriores.",
+    "pastUnavailable": "Conéctate e inténtalo de nuevo.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, pulsa Compartir → Añadir a pantalla de inicio.",
+    "installAndroid": "En Chrome, menú ⋮ → Instalar o Añadir a pantalla de inicio.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir esta página.",
+    "updates": "La app instalada se actualiza solo al pulsar «Buscar actualizaciones e instalar».",
+    "downloadHelp": "Guarda esta versión como HTML sin conexión. No actualiza la app instalada.",
+    "fixedVersion": "Este archivo HTML nunca se actualiza solo. Vuelve a descargarlo para una versión nueva.",
+    "author": "TaiOne suena parecido a Taiwán. Espero que estas pequeñas herramientas te resulten útiles.",
+    "clear": "Limpiar",
+    "checkUpdate": "Buscar actualizaciones e instalar",
+    "checking": "Comprobando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "Actualización guardada para la próxima apertura.",
+    "updateFailed": "Error al actualizar.",
+    "directoryLink": "Más herramientas gratuitas sin conexión",
+    "share": "Compartir",
+    "soundOn": "Sonido activo",
+    "soundOff": "Silencio",
+    "copied": "Copiado",
+    "pickPack": "Mazo",
+    "packMix": "Mezcla total",
+    "packDinner": "Cena y copas",
+    "packRoadtrip": "Viaje y camping",
+    "packFamily": "Familia",
+    "packSpeed": "Categorías rápidas",
+    "packCustom": "Personalizado",
+    "cardsUnit": "temas",
+    "fuseLabel": "Mecha oculta",
+    "fuseFast": "Rápido",
+    "fuseStandard": "Estándar",
+    "fuseTorture": "Largo",
+    "turnModeLabel": "Cambio de tema",
+    "turnPerTurn": "Nuevo por turno",
+    "turnSame": "Mismo tema",
+    "bestStreakLabel": "Mejor racha",
+    "passesUnit": "pases",
+    "armStart": "Armar e iniciar",
+    "emptyCustom": "Añade temas propios en ? primero",
+    "keyHint": "Teclas: Espacio / Enter Siguiente · P Pasar (−3s) · Esc Salir",
+    "armedStatus": "ARMADA",
+    "hiddenFuseNote": "Tiempo oculto · Sigue el latido",
+    "passCountLabel": "PASS",
+    "penaltyFlash": "−3s",
+    "passBtn": "PASS",
+    "nextBtn": "SIGUIENTE",
+    "nextSubNew": "Cambiar tema y pasar",
+    "nextSubSame": "Mantener tema y pasar",
+    "abort": "Abortar",
+    "boomTitle": "¡DETONADA!",
+    "boomSub": "La mecha llegó a cero",
+    "caughtPromptLabel": "Último tema",
+    "survivedLabel": "Pases superados",
+    "penaltiesLabel": "Penalizaciones PASS",
+    "trueFuseLabel": "Tiempo real",
+    "newRecord": "NUEVO RÉCORD",
+    "playAgain": "Jugar otra vez",
+    "backSetup": "Ajustes",
+    "shareRecap": "Compartir resultado",
+    "customTitle": "Mazo personalizado",
+    "customDesc": "Un tema por línea (solo en este dispositivo).",
+    "customPlaceholder": "Algo que siempre hay en la nevera\nUna excusa mala",
+    "customSave": "Guardar",
+    "customSaved": "Guardado",
+    "customCleared": "Borrado",
+    "howTitle": "Cómo jugar",
+    "howText": "Nunca se muestra el tiempo exacto. Responde y pulsa SIGUIENTE antes de que el latido llegue al final. PASS cambia de tema pero resta 3 segundos.",
+    "promptLangNote": "Temas integrados: inglés y chino tradicional."
+  },
+  "pt": {
+    "name": "Português",
+    "appTitle": "Bomba Secreta",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba ou baixe o arquivo HTML.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Mostrar todas",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Nenhuma versão anterior.",
+    "pastUnavailable": "Conecte-se e tente novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Tela de Início.",
+    "installAndroid": "No Chrome, menu ⋮ → Instalar ou Adicionar à tela inicial.",
+    "download": "Baixar HTML offline",
+    "browserUpdates": "O navegador verifica atualizações ao abrir.",
+    "updates": "O app instalado só atualiza ao tocar em «Verificar atualizações e instalar».",
+    "downloadHelp": "Salva esta versão em HTML offline. Não atualiza o app instalado.",
+    "fixedVersion": "Este HTML nunca se atualiza sozinho. Baixe novamente para atualizar.",
+    "author": "TaiOne lembra o som de Taiwan. Espero que estas ferramentas ajudem no seu dia.",
+    "clear": "Limpar",
+    "checkUpdate": "Verificar atualizações e instalar",
+    "checking": "Verificando…",
+    "latest": "Já está atualizado.",
+    "updated": "Atualização aplicada na próxima abertura.",
+    "updateFailed": "Falha ao atualizar.",
+    "directoryLink": "Mais ferramentas offline gratuitas",
+    "share": "Compartilhar",
+    "soundOn": "Som ativo",
+    "soundOff": "Mudo",
+    "copied": "Copiado",
+    "pickPack": "Baralho",
+    "packMix": "Tudo misturado",
+    "packDinner": "Jantar e drinks",
+    "packRoadtrip": "Viagem e camping",
+    "packFamily": "Família",
+    "packSpeed": "Categorias rápidas",
+    "packCustom": "Personalizado",
+    "cardsUnit": "itens",
+    "fuseLabel": "Pavio oculto",
+    "fuseFast": "Rápido",
+    "fuseStandard": "Padrão",
+    "fuseTorture": "Longo",
+    "turnModeLabel": "Troca de tema",
+    "turnPerTurn": "Novo por rodada",
+    "turnSame": "Mesmo tema",
+    "bestStreakLabel": "Recorde",
+    "passesUnit": "passes",
+    "armStart": "Armar e iniciar",
+    "emptyCustom": "Adicione temas em ? primeiro",
+    "keyHint": "Teclas: Espaço / Enter Próximo · P Passar (−3s) · Esc Sair",
+    "armedStatus": "ARMADA",
+    "hiddenFuseNote": "Tempo oculto · Siga o pulso",
+    "passCountLabel": "PASS",
+    "penaltyFlash": "−3s",
+    "passBtn": "PASS",
+    "nextBtn": "PRÓXIMO",
+    "nextSubNew": "Trocar tema e passar",
+    "nextSubSame": "Manter tema e passar",
+    "abort": "Abortar",
+    "boomTitle": "DETONADA!",
+    "boomSub": "O tempo acabou",
+    "caughtPromptLabel": "Último tema",
+    "survivedLabel": "Passes",
+    "penaltiesLabel": "PASS usados",
+    "trueFuseLabel": "Duração real",
+    "newRecord": "RECORDE",
+    "playAgain": "Jogar novamente",
+    "backSetup": "Configurar",
+    "shareRecap": "Compartilhar",
+    "customTitle": "Baralho próprio",
+    "customDesc": "Um tema por linha (apenas neste aparelho).",
+    "customPlaceholder": "Algo na geladeira\nDesculpa ruim para atraso",
+    "customSave": "Salvar",
+    "customSaved": "Salvo",
+    "customCleared": "Limpo",
+    "howTitle": "Como jogar",
+    "howText": "O tempo exato fica oculto. Responda e toque em PRÓXIMO antes que o pulso chegue ao fim. PASS reduz 3 segundos.",
+    "promptLangNote": "Temas integrados: inglês e chinês tradicional."
+  },
+  "fr": {
+    "name": "Français",
+    "appTitle": "Bombe Secrète",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrir une ancienne version dans un onglet séparé ou télécharger son HTML.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Tout afficher",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure.",
+    "pastUnavailable": "Reconnectez-vous et réessayez.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari : Partager → Sur l’écran d’accueil.",
+    "installAndroid": "Dans Chrome : menu ⋮ → Installer ou Ajouter à l’écran d’accueil.",
+    "download": "Télécharger le HTML hors ligne",
+    "browserUpdates": "Le navigateur vérifie les mises à jour à l’ouverture.",
+    "updates": "L’app installée se met à jour uniquement via « Rechercher et installer les mises à jour ».",
+    "downloadHelp": "Enregistre cette version en HTML autonome sans modifier l’app installée.",
+    "fixedVersion": "Ce fichier HTML ne se met jamais à jour automatiquement.",
+    "author": "TaiOne rappelle la prononciation de Taïwan. Bon usage.",
+    "clear": "Effacer",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "Déjà à jour.",
+    "updated": "Mise à jour prête au prochain lancement.",
+    "updateFailed": "Échec de la mise à jour.",
+    "directoryLink": "Autres outils hors ligne gratuits",
+    "share": "Partager",
+    "soundOn": "Son actif",
+    "soundOff": "Muet",
+    "copied": "Copié",
+    "pickPack": "Paquet de thèmes",
+    "packMix": "Tout mélangé",
+    "packDinner": "Soirée & apéro",
+    "packRoadtrip": "Route & camping",
+    "packFamily": "Famille",
+    "packSpeed": "Catégories éclair",
+    "packCustom": "Personnalisé",
+    "cardsUnit": "thèmes",
+    "fuseLabel": "Mèche cachée",
+    "fuseFast": "Rapide",
+    "fuseStandard": "Standard",
+    "fuseTorture": "Longue",
+    "turnModeLabel": "Changement de thème",
+    "turnPerTurn": "Nouveau à chaque tour",
+    "turnSame": "Même thème",
+    "bestStreakLabel": "Record",
+    "passesUnit": "tours",
+    "armStart": "Armer et lancer",
+    "emptyCustom": "Ajoutez des thèmes dans ? d’abord",
+    "keyHint": "Touches : Espace / Entrée Suivant · P Passer (−3s) · Échap Stop",
+    "armedStatus": "ARMÉE",
+    "hiddenFuseNote": "Temps masqué · Suivez le pouls",
+    "passCountLabel": "PASS",
+    "penaltyFlash": "−3s",
+    "passBtn": "PASS",
+    "nextBtn": "SUIVANT",
+    "nextSubNew": "Changer et passer",
+    "nextSubSame": "Garder et passer",
+    "abort": "Arrêter",
+    "boomTitle": "EXPLOSION !",
+    "boomSub": "Le compte à rebours est terminé",
+    "caughtPromptLabel": "Dernier thème",
+    "survivedLabel": "Tours réussis",
+    "penaltiesLabel": "PASS utilisés",
+    "trueFuseLabel": "Durée réelle",
+    "newRecord": "RECORD",
+    "playAgain": "Rejouer",
+    "backSetup": "Réglages",
+    "shareRecap": "Partager",
+    "customTitle": "Thèmes personnalisés",
+    "customDesc": "Un thème par ligne (stockage local uniquement).",
+    "customPlaceholder": "Un objet du frigo\nUne mauvaise excuse",
+    "customSave": "Enregistrer",
+    "customSaved": "Enregistré",
+    "customCleared": "Effacé",
+    "howTitle": "Comment jouer",
+    "howText": "Le temps restant est caché. Répondez puis appuyez sur SUIVANT avant l’explosion. PASS change de thème mais retire 3 secondes.",
+    "promptLangNote": "Thèmes intégrés : anglais et chinois traditionnel."
+  },
+  "de": {
+    "name": "Deutsch",
+    "appTitle": "Geheime Zeitbombe",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Ältere Versionen getrennt öffnen oder als HTML speichern.",
+    "openPast": "Öffnen",
+    "savePast": "Laden",
+    "pastAll": "Alle anzeigen",
+    "pastLoading": "Lädt…",
+    "pastEmpty": "Keine älteren Versionen.",
+    "pastUnavailable": "Bitte Verbindung prüfen und erneut öffnen.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari: Teilen → Zum Home-Bildschirm.",
+    "installAndroid": "In Chrome: Menü ⋮ → Installieren oder Zum Startbildschirm.",
+    "download": "Offline-HTML laden",
+    "browserUpdates": "Der Browser prüft beim Öffnen auf Updates.",
+    "updates": "Installierte Apps aktualisieren nur über „Nach Updates suchen und installieren“.",
+    "downloadHelp": "Speichert diese Version als Offline-HTML ohne die installierte App zu ändern.",
+    "fixedVersion": "Diese HTML-Datei aktualisiert sich niemals automatisch.",
+    "author": "TaiOne klingt wie Taiwan. Viel Freude mit diesem Werkzeug.",
+    "clear": "Löschen",
+    "checkUpdate": "Nach Updates suchen und installieren",
+    "checking": "Prüfe…",
+    "latest": "Aktuell.",
+    "updated": "Beim nächsten Öffnen aktiv.",
+    "updateFailed": "Update fehlgeschlagen.",
+    "directoryLink": "Mehr kostenlose Offline-Tools",
+    "share": "Teilen",
+    "soundOn": "Ton an",
+    "soundOff": "Ton aus",
+    "copied": "Kopiert",
+    "pickPack": "Kartenstapel",
+    "packMix": "Alles gemischt",
+    "packDinner": "Runde & Drinks",
+    "packRoadtrip": "Camping & Fahrt",
+    "packFamily": "Familie",
+    "packSpeed": "Schnelle Kategorien",
+    "packCustom": "Eigener Stapel",
+    "cardsUnit": "Begriffe",
+    "fuseLabel": "Versteckte Zündzeit",
+    "fuseFast": "Schnell",
+    "fuseStandard": "Standard",
+    "fuseTorture": "Lang",
+    "turnModeLabel": "Begriffswechsel",
+    "turnPerTurn": "Neu je Zug",
+    "turnSame": "Gleicher Begriff",
+    "bestStreakLabel": "Rekord",
+    "passesUnit": "Züge",
+    "armStart": "Scharfstellen",
+    "emptyCustom": "Erst eigene Begriffe unter ? anlegen",
+    "keyHint": "Tasten: Leertaste / Enter Weiter · P Pass (−3s) · Esc Abbruch",
+    "armedStatus": "SCHARF",
+    "hiddenFuseNote": "Zeit verborgen · Dem Puls folgen",
+    "passCountLabel": "PASS",
+    "penaltyFlash": "−3s",
+    "passBtn": "PASS",
+    "nextBtn": "WEITER",
+    "nextSubNew": "Wechseln & weitergeben",
+    "nextSubSame": "Behalten & weitergeben",
+    "abort": "Stopp",
+    "boomTitle": "DETONIERT!",
+    "boomSub": "Die Zeit ist abgelaufen",
+    "caughtPromptLabel": "Letzter Begriff",
+    "survivedLabel": "Geschaffte Züge",
+    "penaltiesLabel": "PASS-Strafen",
+    "trueFuseLabel": "Echte Zündzeit",
+    "newRecord": "REKORD",
+    "playAgain": "Nochmal",
+    "backSetup": "Auswahl",
+    "shareRecap": "Teilen",
+    "customTitle": "Eigene Begriffe",
+    "customDesc": "Ein Begriff pro Zeile (nur lokal gespeichert).",
+    "customPlaceholder": "Etwas aus dem Kühlschrank\nSchlechte Ausrede",
+    "customSave": "Speichern",
+    "customSaved": "Gespeichert",
+    "customCleared": "Gelöscht",
+    "howTitle": "Spielregeln",
+    "howText": "Die Restzeit bleibt verborgen. Antworten und WEITER tippen, bevor der Takt explodiert. PASS verkürzt die Zeit um 3 Sekunden.",
+    "promptLangNote": "Integrierte Begriffe: Englisch & traditionelles Chinesisch."
+  },
+  "it": {
+    "name": "Italiano",
+    "appTitle": "Bomba Segreta",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in un’altra scheda o scarica l’HTML.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente.",
+    "pastUnavailable": "Riconnettiti e riprova.",
+    "language": "Lingua",
+    "auto": "Automatico",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari: Condividi → Aggiungi a Home.",
+    "installAndroid": "In Chrome: menu ⋮ → Installa o Aggiungi a schermata Home.",
+    "download": "Scarica HTML offline",
+    "browserUpdates": "Il browser controlla gli aggiornamenti all’apertura.",
+    "updates": "L’app installata si aggiorna solo con «Controlla e installa aggiornamenti».",
+    "downloadHelp": "Salva questa versione come HTML offline senza modificare l’app installata.",
+    "fixedVersion": "Questo HTML non si aggiorna mai da solo.",
+    "author": "TaiOne richiama il suono di Taiwan. Buon divertimento.",
+    "clear": "Cancella",
+    "checkUpdate": "Controlla e installa aggiornamenti",
+    "checking": "Controllo…",
+    "latest": "Già aggiornato.",
+    "updated": "Aggiornamento pronto al prossimo avvio.",
+    "updateFailed": "Aggiornamento non riuscito.",
+    "directoryLink": "Altri strumenti offline gratuiti",
+    "share": "Condividi",
+    "soundOn": "Audio attivo",
+    "soundOff": "Muto",
+    "copied": "Copiato",
+    "pickPack": "Mazzo",
+    "packMix": "Tutto misto",
+    "packDinner": "Cena e drink",
+    "packRoadtrip": "Viaggio e campeggio",
+    "packFamily": "Famiglia",
+    "packSpeed": "Categorie rapide",
+    "packCustom": "Personalizzato",
+    "cardsUnit": "temi",
+    "fuseLabel": "Miccia nascosta",
+    "fuseFast": "Rapida",
+    "fuseStandard": "Standard",
+    "fuseTorture": "Lunga",
+    "turnModeLabel": "Cambio tema",
+    "turnPerTurn": "Nuovo a turno",
+    "turnSame": "Stesso tema",
+    "bestStreakLabel": "Record",
+    "passesUnit": "turni",
+    "armStart": "Inizia",
+    "emptyCustom": "Aggiungi temi in ? prima",
+    "keyHint": "Tasti: Spazio / Invio Avanti · P Passa (−3s) · Esc Fine",
+    "armedStatus": "ATTIVA",
+    "hiddenFuseNote": "Tempo nascosto · Segui il battito",
+    "passCountLabel": "PASS",
+    "penaltyFlash": "−3s",
+    "passBtn": "PASS",
+    "nextBtn": "AVANTI",
+    "nextSubNew": "Cambia e passa",
+    "nextSubSame": "Tieni e passa",
+    "abort": "Stop",
+    "boomTitle": "ESPLOSA!",
+    "boomSub": "Tempo scaduto",
+    "caughtPromptLabel": "Ultimo tema",
+    "survivedLabel": "Turni superati",
+    "penaltiesLabel": "PASS usati",
+    "trueFuseLabel": "Durata reale",
+    "newRecord": "RECORD",
+    "playAgain": "Gioca ancora",
+    "backSetup": "Impostazioni",
+    "shareRecap": "Condividi",
+    "customTitle": "Mazzo personalizzato",
+    "customDesc": "Un tema per riga (solo su questo dispositivo).",
+    "customPlaceholder": "Qualcosa nel frigo\nUna scusa tipica",
+    "customSave": "Salva",
+    "customSaved": "Salvato",
+    "customCleared": "Cancellato",
+    "howTitle": "Come si gioca",
+    "howText": "Il tempo residuo resta nascosto. Rispondi e tocca AVANTI prima dell’esplosione. PASS riduce la miccia di 3 secondi.",
+    "promptLangNote": "Temi integrati: inglese e cinese tradizionale."
+  },
+  "ru": {
+    "name": "Русский",
+    "appTitle": "Тайная бомба",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Открыть старую версию отдельно или скачать HTML-файл.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Показать все",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Предыдущих версий нет.",
+    "pastUnavailable": "Проверьте сеть и повторите попытку.",
+    "language": "Язык",
+    "auto": "Авто",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari: Поделиться → На экран «Домой».",
+    "installAndroid": "В Chrome: меню ⋮ → Установить или На главный экран.",
+    "download": "Скачать офлайн HTML",
+    "browserUpdates": "Браузер проверяет обновления при открытии.",
+    "updates": "Установленное приложение обновляется только по кнопке «Проверить и установить».",
+    "downloadHelp": "Сохраняет текущую версию как офлайн HTML без обновления приложения.",
+    "fixedVersion": "Этот HTML-файл не обновляется автоматически.",
+    "author": "TaiOne созвучно с Тайванем. Надеюсь, инструмент пригодится.",
+    "clear": "Очистить",
+    "checkUpdate": "Проверить и установить",
+    "checking": "Проверка…",
+    "latest": "Последняя версия.",
+    "updated": "Обновление применится при следующем открытии.",
+    "updateFailed": "Ошибка обновления.",
+    "directoryLink": "Другие бесплатные офлайн-инструменты",
+    "share": "Поделиться",
+    "soundOn": "Звук вкл.",
+    "soundOff": "Звук выкл.",
+    "copied": "Скопировано",
+    "pickPack": "Колода",
+    "packMix": "Всё вместе",
+    "packDinner": "Застолье",
+    "packRoadtrip": "Поездка и кемпинг",
+    "packFamily": "Семья",
+    "packSpeed": "Быстрые категории",
+    "packCustom": "Своя колода",
+    "cardsUnit": "тем",
+    "fuseLabel": "Скрытый таймер",
+    "fuseFast": "Быстрый",
+    "fuseStandard": "Обычный",
+    "fuseTorture": "Долгий",
+    "turnModeLabel": "Смена тем",
+    "turnPerTurn": "Новая каждый ход",
+    "turnSame": "Одна тема",
+    "bestStreakLabel": "Рекорд",
+    "passesUnit": "ходов",
+    "armStart": "Запустить",
+    "emptyCustom": "Сначала добавьте темы в ?",
+    "keyHint": "Клавиши: Пробел / Enter Далее · P Пас (−3с) · Esc Стоп",
+    "armedStatus": "АКТИВНА",
+    "hiddenFuseNote": "Время скрыто · Слушайте пульс",
+    "passCountLabel": "PASS",
+    "penaltyFlash": "−3s",
+    "passBtn": "PASS",
+    "nextBtn": "ДАЛЕЕ",
+    "nextSubNew": "Сменить и передать",
+    "nextSubSame": "Оставить и передать",
+    "abort": "Стоп",
+    "boomTitle": "ВЗРЫВ!",
+    "boomSub": "Таймер дошёл до нуля",
+    "caughtPromptLabel": "Последняя тема",
+    "survivedLabel": "Передач",
+    "penaltiesLabel": "Штрафов PASS",
+    "trueFuseLabel": "Реальное время",
+    "newRecord": "РЕКОРД",
+    "playAgain": "Ещё раунд",
+    "backSetup": "Настройки",
+    "shareRecap": "Поделиться",
+    "customTitle": "Свои темы",
+    "customDesc": "По одной теме в строке (хранится локально).",
+    "customPlaceholder": "Что всегда в холодильнике\nПлохое оправдание",
+    "customSave": "Сохранить",
+    "customSaved": "Сохранено",
+    "customCleared": "Очищено",
+    "howTitle": "Как играть",
+    "howText": "Точное время скрыто. Ответьте и нажмите ДАЛЕЕ, пока пульс не ускорится до взрыва. PASS отнимает 3 секунды.",
+    "promptLangNote": "Встроенные темы: английский и традиционный китайский."
+  },
+  "tr": {
+    "name": "Türkçe",
+    "appTitle": "Gizli Zamanlı Bomba",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Eski sürümleri ayrı sekmede açın veya HTML olarak indirin.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tümünü göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Eski sürüm yok.",
+    "pastUnavailable": "Bağlanıp tekrar deneyin.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle.",
+    "installAndroid": "Chrome ⋮ menüsünden Yükle veya Ana ekrana ekle.",
+    "download": "Çevrimdışı HTML indir",
+    "browserUpdates": "Tarayıcı açılışta güncellemeleri kontrol eder.",
+    "updates": "Yüklü uygulama yalnızca “Güncellemeleri kontrol et ve yükle” ile yenilenir.",
+    "downloadHelp": "Bu sürümü çevrimdışı HTML olarak kaydeder.",
+    "fixedVersion": "Bu HTML dosyası kendi kendine güncellenmez.",
+    "author": "TaiOne adı Tayvan’ı çağrıştırır. İyi eğlenceler.",
+    "clear": "Temizle",
+    "checkUpdate": "Güncellemeleri kontrol et ve yükle",
+    "checking": "Denetleniyor…",
+    "latest": "Güncel.",
+    "updated": "Sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız.",
+    "directoryLink": "Daha fazla ücretsiz çevrimdışı araç",
+    "share": "Paylaş",
+    "soundOn": "Ses açık",
+    "soundOff": "Sessiz",
+    "copied": "Kopyalandı",
+    "pickPack": "Deste",
+    "packMix": "Karışık",
+    "packDinner": "Sofra & sohbet",
+    "packRoadtrip": "Kamp & yolculuk",
+    "packFamily": "Aile",
+    "packSpeed": "Hızlı kategoriler",
+    "packCustom": "Özel deste",
+    "cardsUnit": "kart",
+    "fuseLabel": "Gizli fitil süresi",
+    "fuseFast": "Hızlı",
+    "fuseStandard": "Standart",
+    "fuseTorture": "Uzun",
+    "turnModeLabel": "Konu akışı",
+    "turnPerTurn": "Her tur yeni",
+    "turnSame": "Aynı konu",
+    "bestStreakLabel": "Rekor",
+    "passesUnit": "pas",
+    "armStart": "Başlat",
+    "emptyCustom": "Önce ? menüsünden konu ekleyin",
+    "keyHint": "Tuşlar: Boşluk / Enter Sonraki · P Geç (−3s) · Esc Çıkış",
+    "armedStatus": "AKTİF",
+    "hiddenFuseNote": "Süre gizli · Kalp atışını dinle",
+    "passCountLabel": "PASS",
+    "penaltyFlash": "−3s",
+    "passBtn": "PASS",
+    "nextBtn": "SONRAKİ",
+    "nextSubNew": "Değiştir ve aktar",
+    "nextSubSame": "Koru ve aktar",
+    "abort": "İptal",
+    "boomTitle": "PATLADI!",
+    "boomSub": "Süre sıfıra ulaştı",
+    "caughtPromptLabel": "Son konu",
+    "survivedLabel": "Başarılı pas",
+    "penaltiesLabel": "PASS cezası",
+    "trueFuseLabel": "Gerçek süre",
+    "newRecord": "YENİ REKOR",
+    "playAgain": "Tekrar oyna",
+    "backSetup": "Ayarlar",
+    "shareRecap": "Paylaş",
+    "customTitle": "Özel konular",
+    "customDesc": "Her satıra bir konu (yalnızca bu cihazda saklanır).",
+    "customPlaceholder": "Buzdolabında hep olan şey\nKlasik geç kalma bahanesi",
+    "customSave": "Kaydet",
+    "customSaved": "Kaydedildi",
+    "customCleared": "Temizlendi",
+    "howTitle": "Nasıl oynanır",
+    "howText": "Kalan süre gizlidir. Cevaplayıp SONRAKİ tuşuna basın. PASS süreyi 3 saniye kısaltır.",
+    "promptLangNote": "Yerleşik konular: İngilizce ve Geleneksel Çince."
+  },
+  "ar": {
+    "name": "العربية",
+    "appTitle": "القنبلة السرية",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا قديمًا في تبويب منفصل أو نزّل ملف HTML.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض الكل",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة.",
+    "pastUnavailable": "تحقق من الاتصال ثم أعد المحاولة.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "مساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اضغط مشاركة ← إضافة إلى الشاشة الرئيسية.",
+    "installAndroid": "في Chrome من قائمة ⋮ اختر تثبيت أو إضافة إلى الشاشة الرئيسية.",
+    "download": "تنزيل HTML دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند الفتح.",
+    "updates": "لا يتحدث التطبيق المثبت إلا بالضغط على «التحقق من التحديثات والتثبيت».",
+    "downloadHelp": "يحفظ النسخة الحالية كملف HTML دون تحديث التطبيق المثبت.",
+    "fixedVersion": "ملف HTML لا يتحدث تلقائيًا أبدًا.",
+    "author": "اسم TaiOne يشبه نطق تايوان. أتمنى أن تفيدك هذه الأدوات.",
+    "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات والتثبيت",
+    "checking": "جارٍ التحقق…",
+    "latest": "أحدث إصدار مثبت.",
+    "updated": "سيُطبق التحديث عند الفتح التالي.",
+    "updateFailed": "فشل التحديث.",
+    "directoryLink": "المزيد من الأدوات المجانية دون اتصال",
+    "share": "مشاركة",
+    "soundOn": "الصوت يعمل",
+    "soundOff": "مكتوم",
+    "copied": "تم النسخ",
+    "pickPack": "المجموعة",
+    "packMix": "مختلط",
+    "packDinner": "سهرة وعشاء",
+    "packRoadtrip": "رحلة وتخييم",
+    "packFamily": "عائلي",
+    "packSpeed": "فئات سريعة",
+    "packCustom": "مخصص",
+    "cardsUnit": "بطاقة",
+    "fuseLabel": "مدة الفتيل المخفية",
+    "fuseFast": "سريع",
+    "fuseStandard": "عادي",
+    "fuseTorture": "طويل",
+    "turnModeLabel": "تبديل السؤال",
+    "turnPerTurn": "جديد كل دور",
+    "turnSame": "نفس السؤال",
+    "bestStreakLabel": "أفضل رقم",
+    "passesUnit": "تمريرات",
+    "armStart": "تشغيل",
+    "emptyCustom": "أضف أسئلة من ? أولًا",
+    "keyHint": "مفاتيح: Space / Enter التالي · P تخطي (−3ث) · Esc إنهاء",
+    "armedStatus": "مفعّلة",
+    "hiddenFuseNote": "الوقت مخفي · اتبع النبض",
+    "passCountLabel": "PASS",
+    "penaltyFlash": "−3s",
+    "passBtn": "PASS",
+    "nextBtn": "التالي",
+    "nextSubNew": "تبديل السؤال والتمرير",
+    "nextSubSame": "إبقاء السؤال والتمرير",
+    "abort": "إنهاء",
+    "boomTitle": "انفجرت!",
+    "boomSub": "انتهى الوقت",
+    "caughtPromptLabel": "السؤال الأخير",
+    "survivedLabel": "تمريرات ناجحة",
+    "penaltiesLabel": "تخطي PASS",
+    "trueFuseLabel": "المدة الفعلية",
+    "newRecord": "رقم جديد",
+    "playAgain": "جولة جديدة",
+    "backSetup": "الإعدادات",
+    "shareRecap": "مشاركة",
+    "customTitle": "أسئلة مخصصة",
+    "customDesc": "سؤال واحد في كل سطر (محفوظ محليًا فقط).",
+    "customPlaceholder": "شيء يوجد دائمًا في الثلاجة\nعذر شائع للتأخير",
+    "customSave": "حفظ",
+    "customSaved": "تم الحفظ",
+    "customCleared": "تم المسح",
+    "howTitle": "طريقة اللعب",
+    "howText": "الوقت المتبقي مخفي تمامًا. أجب ثم اضغط التالي قبل الانفجار. زر PASS يبدّل السؤال وينقص 3 ثوانٍ.",
+    "promptLangNote": "الأسئلة المدمجة بالإنجليزية والصينية التقليدية."
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "appTitle": "गुप्त टाइम बम",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "वर्तमान संस्करण",
+    "pastHint": "पुराना संस्करण अलग टैब में खोलें या HTML डाउनलोड करें।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड",
+    "pastAll": "सभी देखें",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण नहीं।",
+    "pastUnavailable": "इंटरनेट जाँचकर फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "मदद",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर → होम स्क्रीन पर जोड़ें।",
+    "installAndroid": "Chrome के ⋮ मेन्यू से इंस्टॉल या होम स्क्रीन पर जोड़ें।",
+    "download": "ऑफ़लाइन HTML डाउनलोड करें",
+    "browserUpdates": "खोलने पर ब्राउज़र अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किया गया ऐप केवल बटन दबाने पर अपडेट होता है।",
+    "downloadHelp": "इस संस्करण को ऑफ़लाइन HTML के रूप में सहेजता है।",
+    "fixedVersion": "यह HTML फ़ाइल अपने-आप अपडेट नहीं होती।",
+    "author": "TaiOne का उच्चारण ताइवान जैसा है। आशा है यह उपयोगी रहेगा।",
+    "clear": "साफ़ करें",
+    "checkUpdate": "अपडेट जाँचें और इंस्टॉल करें",
+    "checking": "जाँच रहा है…",
+    "latest": "नवीनतम संस्करण है।",
+    "updated": "अगली बार खुलने पर लागू होगा।",
+    "updateFailed": "अपडेट विफल रहा।",
+    "directoryLink": "अधिक मुफ़्त ऑफ़लाइन टूल",
+    "share": "शेयर",
+    "soundOn": "ध्वनि चालू",
+    "soundOff": "ध्वनि बंद",
+    "copied": "कॉपी हुआ",
+    "pickPack": "डेक",
+    "packMix": "सभी मिश्रित",
+    "packDinner": "डिनर और पार्टी",
+    "packRoadtrip": "कैंप और सफ़र",
+    "packFamily": "परिवार",
+    "packSpeed": "तेज़ श्रेणियाँ",
+    "packCustom": "कस्टम",
+    "cardsUnit": "प्रश्न",
+    "fuseLabel": "छिपा समय",
+    "fuseFast": "तेज़",
+    "fuseStandard": "मानक",
+    "fuseTorture": "लंबा",
+    "turnModeLabel": "प्रश्न बदलाव",
+    "turnPerTurn": "हर बारी नया",
+    "turnSame": "एक ही प्रश्न",
+    "bestStreakLabel": "सर्वश्रेष्ठ",
+    "passesUnit": "पास",
+    "armStart": "शुरू करें",
+    "emptyCustom": "पहले ? में प्रश्न जोड़ें",
+    "keyHint": "कुंजी: Space / Enter अगला · P पास (−3s) · Esc बंद",
+    "armedStatus": "चालू",
+    "hiddenFuseNote": "समय छिपा है · धड़कन सुनें",
+    "passCountLabel": "PASS",
+    "penaltyFlash": "−3s",
+    "passBtn": "PASS",
+    "nextBtn": "अगला खिलाड़ी",
+    "nextSubNew": "बदलें और आगे दें",
+    "nextSubSame": "यही रखकर दें",
+    "abort": "रोकें",
+    "boomTitle": "विस्फोट!",
+    "boomSub": "समय समाप्त हुआ",
+    "caughtPromptLabel": "अंतिम प्रश्न",
+    "survivedLabel": "सफल पास",
+    "penaltiesLabel": "PASS दंड",
+    "trueFuseLabel": "वास्तविक समय",
+    "newRecord": "नया रिकॉर्ड",
+    "playAgain": "फिर से खेलें",
+    "backSetup": "सेटिंग",
+    "shareRecap": "परिणाम शेयर करें",
+    "customTitle": "कस्टम प्रश्न",
+    "customDesc": "प्रति पंक्ति एक प्रश्न (केवल इस डिवाइस पर)।",
+    "customPlaceholder": "फ़्रिज में हमेशा मिलने वाली चीज़",
+    "customSave": "सहेजें",
+    "customSaved": "सहेजा गया",
+    "customCleared": "हटाया गया",
+    "howTitle": "कैसे खेलें",
+    "howText": "शेष समय छिपा रहता है। जवाब देकर ‘अगला खिलाड़ी’ दबाएँ। PASS से 3 सेकंड घटते हैं।",
+    "promptLangNote": "बिल्ट-इन प्रश्न अंग्रेज़ी और पारंपरिक चीनी में हैं।"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "appTitle": "গোপন টাইম বোমা",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "পুরোনো সংস্করণ আলাদা ট্যাবে খুলুন বা HTML ডাউনলোড করুন।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "আগের সংস্করণ নেই।",
+    "pastUnavailable": "সংযোগ পরীক্ষা করে আবার খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ",
+    "installApple": "Safari-এ শেয়ার → হোম স্ক্রিনে যোগ করুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু → ইনস্টল বা হোম স্ক্রিনে যোগ করুন।",
+    "download": "অফলাইন HTML ডাউনলোড করুন",
+    "browserUpdates": "খোলার সময় ব্রাউজার আপডেট যাচাই করে।",
+    "updates": "ইনস্টল করা অ্যাপ কেবল বোতাম চাপলে আপডেট হয়।",
+    "downloadHelp": "এই সংস্করণটি অফলাইন HTML হিসেবে সংরক্ষণ করে।",
+    "fixedVersion": "এই HTML ফাইল নিজে আপডেট হয় না।",
+    "author": "TaiOne উচ্চারণ তাইওয়ানের মতো। আশা করি টুলটি ভালো লাগবে।",
+    "clear": "মুছুন",
+    "checkUpdate": "আপডেট যাচাই ও ইনস্টল করুন",
+    "checking": "যাচাই হচ্ছে…",
+    "latest": "সর্বশেষ সংস্করণ।",
+    "updated": "পরের বার খুললে কার্যকর হবে।",
+    "updateFailed": "আপডেট ব্যর্থ হয়েছে।",
+    "directoryLink": "আরও বিনামূল্যে অফলাইন টুল",
+    "share": "শেয়ার",
+    "soundOn": "শব্দ চালু",
+    "soundOff": "নীরব",
+    "copied": "কপি হয়েছে",
+    "pickPack": "প্যাক",
+    "packMix": "সব মিশ্রিত",
+    "packDinner": "আড্ডা ও খাবার",
+    "packRoadtrip": "ক্যাম্প ও ভ্রমণ",
+    "packFamily": "পরিবার",
+    "packSpeed": "দ্রুত বিভাগ",
+    "packCustom": "কাস্টম",
+    "cardsUnit": "টি",
+    "fuseLabel": "গোপন সময়সীমা",
+    "fuseFast": "দ্রুত",
+    "fuseStandard": "সাধারণ",
+    "fuseTorture": "দীর্ঘ",
+    "turnModeLabel": "প্রশ্ন ধারা",
+    "turnPerTurn": "প্রতি পালায় নতুন",
+    "turnSame": "একই প্রশ্ন",
+    "bestStreakLabel": "সেরা রেকর্ড",
+    "passesUnit": "বার",
+    "armStart": "শুরু করুন",
+    "emptyCustom": "আগে ? মেনুতে প্রশ্ন যোগ করুন",
+    "keyHint": "কী: Space / Enter পরের জন · P পাস (−3s) · Esc বন্ধ",
+    "armedStatus": "সক্রিয়",
+    "hiddenFuseNote": "সময় গোপন · স্পন্দন অনুসরণ করুন",
+    "passCountLabel": "PASS",
+    "penaltyFlash": "−3s",
+    "passBtn": "PASS",
+    "nextBtn": "পরের জন",
+    "nextSubNew": "বদলে পাস করুন",
+    "nextSubSame": "একই রেখে পাস করুন",
+    "abort": "থামান",
+    "boomTitle": "বিস্ফোরণ!",
+    "boomSub": "সময় শেষ",
+    "caughtPromptLabel": "শেষ প্রশ্ন",
+    "survivedLabel": "সফল পাস",
+    "penaltiesLabel": "PASS শাস্তি",
+    "trueFuseLabel": "মোট সময়",
+    "newRecord": "নতুন রেকর্ড",
+    "playAgain": "আবার খেলুন",
+    "backSetup": "সেটিং",
+    "shareRecap": "শেয়ার করুন",
+    "customTitle": "নিজস্ব প্রশ্ন",
+    "customDesc": "প্রতি লাইনে একটি প্রশ্ন (শুধু এই ডিভাইসে)।",
+    "customPlaceholder": "ফ্রিজে সবসময় থাকে এমন জিনিস",
+    "customSave": "সংরক্ষণ",
+    "customSaved": "সংরক্ষিত",
+    "customCleared": "মুছে ফেলা হয়েছে",
+    "howTitle": "খেলার নিয়ম",
+    "howText": "বাকি সময় গোপন থাকে। উত্তর দিয়ে পরের জন বোতামে চাপুন। PASS দিলে ৩ সেকেন্ড কমে যায়।",
+    "promptLangNote": "বিল্ট-ইন প্রশ্ন ইংরেজি ও প্রথাগত চীনা ভাষায়।"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "appTitle": "Bom Waktu Rahasia",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi lama di tab terpisah atau unduh HTML-nya.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi lama.",
+    "pastUnavailable": "Periksa koneksi lalu buka ulang.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama.",
+    "installAndroid": "Di Chrome, menu ⋮ → Instal atau Tambahkan ke layar utama.",
+    "download": "Unduh HTML luring",
+    "browserUpdates": "Peramban memeriksa pembaruan saat dibuka.",
+    "updates": "Aplikasi terpasang hanya diperbarui lewat tombol cek pembaruan.",
+    "downloadHelp": "Simpan versi ini sebagai HTML luring tanpa mengubah aplikasi terpasang.",
+    "fixedVersion": "File HTML ini tidak pernah memperbarui dirinya sendiri.",
+    "author": "TaiOne terdengar seperti Taiwan. Semoga alat ini bermanfaat.",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa dan pasang pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Sudah terbaru.",
+    "updated": "Akan aktif saat dibuka berikutnya.",
+    "updateFailed": "Pembaruan gagal.",
+    "directoryLink": "Alat luring gratis lainnya",
+    "share": "Bagikan",
+    "soundOn": "Suara aktif",
+    "soundOff": "Senyap",
+    "copied": "Disalin",
+    "pickPack": "Paket topik",
+    "packMix": "Campur semua",
+    "packDinner": "Nongkrong & makan",
+    "packRoadtrip": "Kemah & jalan",
+    "packFamily": "Keluarga",
+    "packSpeed": "Kategori cepat",
+    "packCustom": "Kustom",
+    "cardsUnit": "kartu",
+    "fuseLabel": "Waktu rahasia",
+    "fuseFast": "Cepat",
+    "fuseStandard": "Standar",
+    "fuseTorture": "Lama",
+    "turnModeLabel": "Alur topik",
+    "turnPerTurn": "Baru tiap giliran",
+    "turnSame": "Topik sama",
+    "bestStreakLabel": "Rekor",
+    "passesUnit": "operan",
+    "armStart": "Mulai",
+    "emptyCustom": "Tambahkan topik di ? dulu",
+    "keyHint": "Tombol: Space / Enter Lanjut · P Pass (−3d) · Esc Batal",
+    "armedStatus": "AKTIF",
+    "hiddenFuseNote": "Waktu disembunyikan · Ikuti detaknya",
+    "passCountLabel": "PASS",
+    "penaltyFlash": "−3s",
+    "passBtn": "PASS",
+    "nextBtn": "BERIKUTNYA",
+    "nextSubNew": "Ganti & oper",
+    "nextSubSame": "Tetap & oper",
+    "abort": "Hentikan",
+    "boomTitle": "MELEDAK!",
+    "boomSub": "Waktu habis",
+    "caughtPromptLabel": "Topik terakhir",
+    "survivedLabel": "Operan aman",
+    "penaltiesLabel": "Penalti PASS",
+    "trueFuseLabel": "Durasi asli",
+    "newRecord": "REKOR BARU",
+    "playAgain": "Main lagi",
+    "backSetup": "Pengaturan",
+    "shareRecap": "Bagikan",
+    "customTitle": "Topik kustom",
+    "customDesc": "Satu topik per baris (disimpan lokal).",
+    "customPlaceholder": "Sesuatu di dalam kulkas",
+    "customSave": "Simpan",
+    "customSaved": "Tersimpan",
+    "customCleared": "Dihapus",
+    "howTitle": "Cara main",
+    "howText": "Sisa waktu selalu tersembunyi. Jawab lalu tekan BERIKUTNYA. PASS memotong waktu 3 detik.",
+    "promptLangNote": "Topik bawaan: Inggris & Mandarin Tradisional."
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "appTitle": "Bom Hẹn Giờ Bí Mật",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở bản cũ ở tab riêng hoặc tải file HTML.",
+    "openPast": "Mở",
+    "savePast": "Tải",
+    "pastAll": "Xem tất cả",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có bản cũ.",
+    "pastUnavailable": "Kiểm tra mạng rồi thử lại.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Trợ giúp",
+    "close": "Đóng",
+    "installApple": "Trên Safari: Chia sẻ → Thêm vào MH chính.",
+    "installAndroid": "Trên Chrome: menu ⋮ → Cài đặt hoặc Thêm vào màn hình chính.",
+    "download": "Tải HTML ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật khi mở.",
+    "updates": "Bản cài chỉ cập nhật khi bấm kiểm tra và cài đặt.",
+    "downloadHelp": "Lưu bản hiện tại thành HTML ngoại tuyến.",
+    "fixedVersion": "File HTML này không tự cập nhật.",
+    "author": "TaiOne đọc giống Đài Loan. Chúc bạn vui vẻ.",
+    "clear": "Xóa",
+    "checkUpdate": "Kiểm tra và cài đặt",
+    "checking": "Đang kiểm tra…",
+    "latest": "Đã mới nhất.",
+    "updated": "Sẽ áp dụng lần mở sau.",
+    "updateFailed": "Cập nhật thất bại.",
+    "directoryLink": "Thêm công cụ ngoại tuyến miễn phí",
+    "share": "Chia sẻ",
+    "soundOn": "Bật tiếng",
+    "soundOff": "Tắt tiếng",
+    "copied": "Đã chép",
+    "pickPack": "Bộ câu hỏi",
+    "packMix": "Trộn tất cả",
+    "packDinner": "Tiệc & nhậu",
+    "packRoadtrip": "Cắm trại & đi chơi",
+    "packFamily": "Gia đình",
+    "packSpeed": "Phân loại nhanh",
+    "packCustom": "Tự tạo",
+    "cardsUnit": "câu",
+    "fuseLabel": "Thời gian ẩn",
+    "fuseFast": "Nhanh",
+    "fuseStandard": "Vừa",
+    "fuseTorture": "Dài",
+    "turnModeLabel": "Chuyển câu",
+    "turnPerTurn": "Đổi mỗi lượt",
+    "turnSame": "Giữ nguyên câu",
+    "bestStreakLabel": "Kỷ lục",
+    "passesUnit": "lượt",
+    "armStart": "Bắt đầu",
+    "emptyCustom": "Hãy thêm câu trong ? trước",
+    "keyHint": "Phím: Space / Enter Tiếp · P Bỏ qua (−3s) · Esc Dừng",
+    "armedStatus": "ĐANG CHẠY",
+    "hiddenFuseNote": "Ẩn giờ · Nghe nhịp tim",
+    "passCountLabel": "PASS",
+    "penaltyFlash": "−3s",
+    "passBtn": "PASS",
+    "nextBtn": "NGƯỜI TIẾP",
+    "nextSubNew": "Đổi câu & chuyền",
+    "nextSubSame": "Giữ câu & chuyền",
+    "abort": "Dừng",
+    "boomTitle": "PHÁT NỔ!",
+    "boomSub": "Đã hết giờ",
+    "caughtPromptLabel": "Câu cuối",
+    "survivedLabel": "Lượt qua",
+    "penaltiesLabel": "Lần PASS",
+    "trueFuseLabel": "Thời gian thật",
+    "newRecord": "KỶ LỤC",
+    "playAgain": "Chơi lại",
+    "backSetup": "Thiết lập",
+    "shareRecap": "Chia sẻ",
+    "customTitle": "Bộ câu tự tạo",
+    "customDesc": "Mỗi dòng một câu (chỉ lưu trên máy này).",
+    "customPlaceholder": "Thứ luôn có trong tủ lạnh",
+    "customSave": "Lưu",
+    "customSaved": "Đã lưu",
+    "customCleared": "Đã xóa",
+    "howTitle": "Cách chơi",
+    "howText": "Thời gian còn lại được giấu kín. Trả lời xong bấm NGƯỜI TIẾP để chuyền máy. PASS sẽ trừ 3 giây.",
+    "promptLangNote": "Câu hỏi sẵn có: tiếng Anh và tiếng Trung phồn thể."
+  },
+  "th": {
+    "name": "ไทย",
+    "appTitle": "ระเบิดเวลาลับ",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าในแท็บใหม่หรือดาวน์โหลดไฟล์ HTML",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทั้งหมด",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันก่อนหน้า",
+    "pastUnavailable": "ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม",
+    "installAndroid": "ใน Chrome เมนู ⋮ → ติดตั้งหรือเพิ่มลงในหน้าจอหลัก",
+    "download": "ดาวน์โหลด HTML ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตเมื่อเปิดหน้า",
+    "updates": "แอปที่ติดตั้งจะอัปเดตเมื่อกดตรวจสอบและติดตั้งเท่านั้น",
+    "downloadHelp": "บันทึกเวอร์ชันนี้เป็นไฟล์ HTML ออฟไลน์",
+    "fixedVersion": "ไฟล์ HTML นี้จะไม่อัปเดตอัตโนมัติ",
+    "author": "TaiOne ออกเสียงคล้ายไต้หวัน หวังว่าคุณจะชอบเครื่องมือนี้",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "เป็นเวอร์ชันล่าสุดแล้ว",
+    "updated": "จะมีผลในการเปิดครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ",
+    "directoryLink": "เครื่องมือออฟไลน์ฟรีเพิ่มเติม",
+    "share": "แชร์",
+    "soundOn": "เปิดเสียง",
+    "soundOff": "ปิดเสียง",
+    "copied": "คัดลอกแล้ว",
+    "pickPack": "ชุดคำถาม",
+    "packMix": "รวมทุกหมวด",
+    "packDinner": "สังสรรค์",
+    "packRoadtrip": "แคมป์·เดินทาง",
+    "packFamily": "ครอบครัว",
+    "packSpeed": "หมวดความเร็ว",
+    "packCustom": "กำหนดเอง",
+    "cardsUnit": "ข้อ",
+    "fuseLabel": "ช่วงเวลาลับ",
+    "fuseFast": "เร็ว",
+    "fuseStandard": "ปกติ",
+    "fuseTorture": "นาน",
+    "turnModeLabel": "การเปลี่ยนคำถาม",
+    "turnPerTurn": "เปลี่ยนทุกรอบ",
+    "turnSame": "คำถามเดิม",
+    "bestStreakLabel": "สถิติสูงสุด",
+    "passesUnit": "ครั้ง",
+    "armStart": "เริ่มเลย",
+    "emptyCustom": "เพิ่มคำถามที่เมนู ? ก่อน",
+    "keyHint": "ปุ่ม: Space / Enter ถัดไป · P ข้าม (−3วิ) · Esc หยุด",
+    "armedStatus": "ทำงานอยู่",
+    "hiddenFuseNote": "ซ่อนเวลา · ฟังจังหวะเสียง",
+    "passCountLabel": "PASS",
+    "penaltyFlash": "−3s",
+    "passBtn": "PASS",
+    "nextBtn": "คนถัดไป",
+    "nextSubNew": "เปลี่ยนคำถามและส่งต่อ",
+    "nextSubSame": "คำถามเดิมและส่งต่อ",
+    "abort": "หยุด",
+    "boomTitle": "ระเบิด!",
+    "boomSub": "หมดเวลาแล้ว",
+    "caughtPromptLabel": "คำถามสุดท้าย",
+    "survivedLabel": "ส่งต่อสำเร็จ",
+    "penaltiesLabel": "ใช้ PASS",
+    "trueFuseLabel": "เวลาจริง",
+    "newRecord": "สถิติใหม่",
+    "playAgain": "เล่นอีกครั้ง",
+    "backSetup": "ตั้งค่า",
+    "shareRecap": "แชร์ผล",
+    "customTitle": "คำถามกำหนดเอง",
+    "customDesc": "หนึ่งข้อต่อบรรทัด (เก็บเฉพาะในเครื่อง)",
+    "customPlaceholder": "ของที่มักอยู่ในตู้เย็น",
+    "customSave": "บันทึก",
+    "customSaved": "บันทึกแล้ว",
+    "customCleared": "ล้างแล้ว",
+    "howTitle": "วิธีเล่น",
+    "howText": "เวลาที่เหลือจะถูกซ่อนไว้ ตอบเสร็จแล้วกดคนถัดไปก่อนระเบิด กด PASS เพื่อเปลี่ยนคำถามแต่ลดเวลา 3 วินาที",
+    "promptLangNote": "คำถามในเครื่อง: อังกฤษและจีนตัวเต็ม"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Handcrafted party prompts for Blackbox Bomb.
+// 4 themed decks × 35 unique prompts = 140 prompts in zh-TW + 140 prompts in en (280 total).
+const PACK_IDS = ['dinner', 'roadtrip', 'family', 'speed'];
+
+const BOMB_PACKS = {
+  'zh-TW': {
+    dinner: [
+      '會讓老闆瞬間變臉的一句話',
+      '前任最讓人想翻白眼的口頭禪',
+      '喝醉後最容易做出的蠢事',
+      '相親時絕對不能問的問題',
+      '同事說「很快」但其實會做很久的事',
+      '加班到半夜最想吃的東西',
+      '聚餐結帳時大家突然會做的動作',
+      'KTV 裡每個人都搶著唱的歌星或曲風',
+      '主管開會最愛講的廢話',
+      '讓人瞬間不想繼續聊天的回覆',
+      '手機電量剩 3% 時你最焦慮的事',
+      '熱炒店桌上一定會出現的一道菜',
+      '朋友借錢不還時最常用的藉口',
+      '約會遲到 30 分鐘的爛理由',
+      '職場上表面客氣其實在偷罵的話',
+      '居酒屋必點的東西',
+      '喝兩杯後突然會變身成什麼角色',
+      '收到「在嗎？」兩個字時腦中的第一個念頭',
+      '讓人一秒清醒的突發狀況',
+      '明明很貴卻還是會買單的東西',
+      '婚禮上最讓人尷尬的橋段',
+      '宵夜點完隔天一定後悔的食物',
+      '假裝在認真上班的小動作',
+      '群組裡突然安靜下來的發言',
+      '酒量不好的人最常講的一句話',
+      '離職前最想留給公司的東西',
+      '被已讀不回 12 小時後的內心戲',
+      '酒吧調酒裡最常出現的元素',
+      '尾牙抽獎時最不想抽到的獎品',
+      '第一次去對方家吃飯最怕發生的事',
+      '剛領薪水當天會做的事',
+      '讓人忍不住偷翻白眼的網紅行為',
+      '朋友說「我快到了」時其實還在做的事',
+      '餐廳菜單上看不懂卻硬要點的字',
+      '一講出來全桌都會秒懂的成年人痛苦'
+    ],
+    roadtrip: [
+      '露營時最容易忘記帶的東西',
+      '國道服務區一定要買的美食或用品',
+      '車上副駕駛最應該負責的工作',
+      '開長途車時最容易讓人睡著的因素',
+      '露營帳篷搭完才發現的慘劇',
+      '公路旅行必備的物品',
+      '車上大家最容易吵架的話題',
+      '營火旁邊最適合吃的食物',
+      '旅遊行李箱永遠塞不下的東西',
+      '爬山時你最想跟前面隊友喊的話',
+      '海邊玩完身上一定會沾滿的東西',
+      '夜市排隊超過 20 分鐘才吃到的東西',
+      '下雨天露營最崩潰的瞬間',
+      '導航突然亂報路時駕駛的反應',
+      '山林步道裡可能會遇到的生物',
+      '後車廂打開一定會滾出來的雜物',
+      '一上車就想聽的音樂類型或氣氛',
+      '出遊拍照最常見的經典動作',
+      '野餐墊上一定會出現的食物',
+      '露營早上被吵醒的原因',
+      '開車遇到大塞車時大家會做的事',
+      '去便利商店補給一定會順手拿的東西',
+      '飯店退房前一定會忘在房間的東西',
+      '旅行時最浪費錢但還是會買的東西',
+      '高山上溫差大時最需要的裝備',
+      '烤肉架上永遠最後才熟的食物',
+      '火車或高鐵窗外最常看到的風景',
+      '租車時應該先檢查的地方',
+      '沒有手機訊號時大家會做什麼',
+      '防蚊失敗後的崩潰反應',
+      '伴手禮買回來最容易被嫌的東西',
+      '夕陽西下時最適合做的事',
+      '出發前 10 分鐘才會想起要關的東西',
+      '車上不小心打翻飲料時的反應',
+      '旅遊回程大家最想念家的什麼'
+    ],
+    family: [
+      '冷凍庫裡一定會出現的東西',
+      '媽媽生氣前會出現的招牌動作',
+      '客廳沙發縫裡會掉出來的東西',
+      '小時候最不想吃的蔬菜',
+      '過年圍爐桌上一定要有的料理',
+      '家裡遙控器常常消失的地方',
+      '浴室裡永遠用不完的小罐子',
+      '爸爸假日在家最常做的事',
+      '打開玄關鞋櫃會看到的東西',
+      '早餐店菜單上你最常點的品項',
+      '國小聯絡簿上最常出現的簽名或評語',
+      '下雨天出門最討厭碰到的事',
+      '寵物做錯事時的經典表情或動作',
+      '家裡大掃除最不想整理的地方',
+      '生日派對上一定會出現的東西',
+      '廚房抽屜裡越積越多的雜物',
+      '阿嬤覺得你還沒吃飽時會做的事',
+      '颱風天停電時會用到的東西',
+      '洗衣機裡常常一起洗壞的東西',
+      '冰箱門上貼著或塞著的東西',
+      '假日早上不想起床的理由',
+      '超市結帳櫃檯旁最誘人的小東西',
+      '小孩睡前會拖延時間的招數',
+      '家裡 Wi-Fi 斷線時每個人的反應',
+      '陽台上會出現的日常用品',
+      '書包最底部被壓扁的東西',
+      '全家一起看電影時必配的零食',
+      '過敏或感冒時最想拿的東西',
+      '逛大賣場推車裡一定會多出來的東西',
+      '貓狗聽到特定關鍵字會有的反應',
+      '客廳茶几上永遠堆著的物品',
+      '夏天開冷氣一定會爭執的問題',
+      '過年親戚最愛問的靈魂拷問',
+      '睡前滑手機最常滑到的內容',
+      '家裡突然出現蟑螂時的動作'
+    ],
+    speed: [
+      '紅色的水果或蔬菜',
+      '會飛的動物或昆蟲',
+      '需要插電才能用的家電',
+      '有輪子的交通工具',
+      '白色而且可以吃的東西',
+      '圓形而且日常生活中常見的東西',
+      '需要冰在冰箱裡的食物',
+      '夏天去海邊會看到的東西',
+      '文具店裡買得到的東西',
+      '帶有按鈕的物品',
+      '四隻腳的動物',
+      '早上起床會先碰到的東西',
+      '超商飲料櫃裡的常見品項',
+      '有拉鍊的東西',
+      '發得出聲音的樂器',
+      '口袋裡常塞的東西',
+      '聞起來很香的東西',
+      '球類運動用到的東西',
+      '金屬做出來的東西',
+      '可以用吸管喝的飲料',
+      '需要鑰匙或密碼才能開的東西',
+      '冬天穿在身上的衣物',
+      '木頭做的家具或物品',
+      '水裡游的生物',
+      '有螢幕的東西',
+      '脆脆的零食',
+      '夜市裡常看到的食物',
+      '醫院或診所裡會出現的東西',
+      '校園操場上會見到的東西',
+      '會發光的物品',
+      '辣的料理或調味料',
+      '紙做出來的東西',
+      '有螢幕而且能帶著走的設備',
+      '必須成對出現的物品',
+      '吃完會需要擦嘴巴的食物'
+    ]
+  },
+  en: {
+    dinner: [
+      'Something that makes your boss instantly frown',
+      'A cliché line an ex always says',
+      'A silly thing people do after one too many drinks',
+      'A terrible question to ask on a first date',
+      'A task coworkers call "quick" that takes all week',
+      'Your go-to midnight snack after working late',
+      'What everyone suddenly does when the bill arrives',
+      'A karaoke classic nobody skips',
+      'An empty buzzword managers love in meetings',
+      'A text reply that instantly kills the conversation',
+      'What stresses you out most at 3% battery',
+      'A dish guaranteed to show up at a group dinner',
+      'An excuse friends use to delay paying you back',
+      'A weak excuse for being 30 minutes late',
+      'A polite office phrase that secretly means anger',
+      'Something you always order at a late-night bar',
+      'A persona someone turns into after two drinks',
+      'Your first thought upon receiving just "Hey, free?"',
+      'An unexpected event that sobers you up instantly',
+      'Something overpriced that you still buy anyway',
+      'An awkward moment at almost every wedding',
+      'A late-night snack you regret the next morning',
+      'A tiny habit to look busy at your desk',
+      'A message that makes a group chat go dead silent',
+      'Something lightweight drinkers always claim',
+      'One thing you wish you left behind when quitting',
+      'What you imagine when left on read for 12 hours',
+      'A classic cocktail ingredient or garnish',
+      'The worst raffle prize at a company party',
+      'What you dread most visiting a partner’s parents',
+      'Something you immediately buy on payday',
+      'An influencer habit that makes you roll your eyes',
+      'What friends are really doing when they say "almost there"',
+      'A fancy menu word nobody actually understands',
+      'An everyday adult pain everyone instantly relates to'
+    ],
+    roadtrip: [
+      'Something campers always forget to pack',
+      'A must-buy snack or item at a highway rest stop',
+      'The most important job for the front-seat copilot',
+      'Something that makes long highway drives sleepy',
+      'A minor disaster discovered after pitching a tent',
+      'An essential item for any road trip',
+      'A topic that starts friendly arguments in the car',
+      'Best food to roast or eat beside a campfire',
+      'Something that never fits back into a suitcase',
+      'Something hikers yell to the friend ahead of them',
+      'Something guaranteed to stick to you at the beach',
+      'A street-food treat worth waiting 20 minutes for',
+      'The worst moment when camping in the rain',
+      'How a driver reacts when GPS suddenly reroutes',
+      'A creature you might spot on a forest trail',
+      'Random clutter always rolling around in the trunk',
+      'A road-trip music vibe everyone agrees on',
+      'A classic tourist pose people do for photos',
+      'Something you always find on a picnic blanket',
+      'Why you wake up way too early while camping',
+      'Something passengers do during heavy traffic jams',
+      'An impulse grab at a convenience-store pit stop',
+      'Something people always leave behind in hotel rooms',
+      'An overpriced souvenir you buy anyway',
+      'Gear you regret skipping when mountain temps drop',
+      'Food that always takes forever on the grill',
+      'Something you always spot from a train window',
+      'The first thing to check on a rental car',
+      'What everyone does when cell signal disappears',
+      'Your reaction after losing a battle with mosquitoes',
+      'A travel gift that people politely tolerate',
+      'The best calm activity right at sunset',
+      'Something you remember to turn off 10 minutes after leaving',
+      'The split-second panic when coffee spills in the car',
+      'What everyone misses most about home on the drive back'
+    ],
+    family: [
+      'Something always hiding inside the freezer',
+      'A classic warning sign right before Mom gets mad',
+      'Something lost between the couch cushions',
+      'A vegetable kids refuse to eat',
+      'A dish guaranteed on a holiday dinner table',
+      'Where the TV remote always disappears to',
+      'Tiny half-empty bottles crowding the shower',
+      'What Dad always does on a quiet Sunday',
+      'Something waiting right inside the front entryway',
+      'A classic diner or café breakfast order',
+      'A note teachers love writing on report cards',
+      'The most annoying thing about going out in the rain',
+      'A classic guilty face pets make after trouble',
+      'The one spot nobody wants to clean during chores',
+      'Something at every single birthday party',
+      'Clutter that keeps multiplying in a kitchen drawer',
+      'What grandparents do when they think you’re hungry',
+      'Something you scramble to find during a blackout',
+      'An item accidentally ruined in the washing machine',
+      'Something stuck to or hanging on the fridge door',
+      'A classic excuse to stay in bed on weekends',
+      'Tempting impulse items beside the checkout lane',
+      'A bedtime stalling tactic kids always try',
+      'How everyone reacts the instant home Wi-Fi drops',
+      'An everyday item sitting on a balcony or porch',
+      'Something squished flat at the bottom of a backpack',
+      'A must-have snack for family movie night',
+      'Something you reach for immediately during allergy season',
+      'An extra item that always sneaks into the grocery cart',
+      'What pets do when they hear one magic word',
+      'Things permanently stacked on the coffee table',
+      'A classic household debate over the thermostat',
+      'A nosy question relatives love asking every holiday',
+      'What people mindlessly scroll right before sleeping',
+      'What everyone screams or grabs when seeing a bug'
+    ],
+    speed: [
+      'A red fruit or vegetable',
+      'An animal or insect that flies',
+      'An appliance that plugs into a wall',
+      'A vehicle with wheels',
+      'Something white that you can eat',
+      'An everyday object shaped like a circle',
+      'Food that belongs in the fridge',
+      'Something you see at the beach in summer',
+      'Something sold in a stationery shop',
+      'An object with buttons on it',
+      'A four-legged animal',
+      'Something you touch right after waking up',
+      'A popular drink in a convenience store cooler',
+      'Something that has a zipper',
+      'A musical instrument',
+      'Something people carry in their pockets',
+      'Something that smells amazing',
+      'A piece of gear for ball sports',
+      'Something made out of metal',
+      'A drink you sip through a straw',
+      'Something locked by a key or passcode',
+      'Clothing you wear in winter',
+      'Furniture or gear made of wood',
+      'A creature that lives in water',
+      'Something with a screen',
+      'A crunchy snack',
+      'A classic street-fair food',
+      'Something found inside a clinic or hospital',
+      'Something seen on a school playground',
+      'Something that glows or gives off light',
+      'A spicy dish or seasoning',
+      'Something made of paper',
+      'A portable gadget with a screen',
+      'Something that always comes in pairs',
+      'A messy food that needs extra napkins'
+    ]
+  }
+};
+
+function getPackItems(packId, lang, customItems) {
+  const bankLang = lang === 'zh-TW' || lang === 'zh-CN' ? 'zh-TW' : 'en';
+  if (packId === 'custom') return Array.isArray(customItems) ? customItems.slice() : [];
+  const bank = BOMB_PACKS[bankLang] || BOMB_PACKS.en;
+  if (packId === 'mix') {
+    const all = [];
+    for (const id of PACK_IDS) all.push(...bank[id]);
+    return all;
+  }
+  return Array.isArray(bank[packId]) ? bank[packId].slice() : [];
+}
+
+if (typeof module !== 'undefined') module.exports = { PACK_IDS, BOMB_PACKS, getPackItems };
+</script>
+<script>
+'use strict';
+
+// Blackbox Bomb — Dieter Rams hidden-fuse pass-the-phone party game.
+// Zero external dependencies, pure WebAudio synthesis, 100% offline.
+
+const STORAGE_KEYS = {
+  lang: 'blackbox-bomb:lang',
+  sound: 'blackbox-bomb:sound',
+  prefs: 'blackbox-bomb:prefs',
+  custom: 'blackbox-bomb:custom',
+  best: 'blackbox-bomb:best'
+};
+
+const FUSE_RANGES = {
+  fast: [15, 30],
+  standard: [20, 45],
+  torture: [30, 60]
+};
+
+const PASS_PENALTY_MS = 3000;
+const NEXT_DEBOUNCE_MS = 220;
+const PASS_DEBOUNCE_MS = 260;
+
+let roundState = 'setup'; // 'setup' | 'armed' | 'boom'
+
+const state = {
+  lang: 'en',
+  soundEnabled: true,
+  packId: 'mix',
+  fuseKey: 'standard',
+  turnMode: 'perTurn', // 'perTurn' | 'samePrompt'
+  customItems: [],
+  bestStreak: 0,
+  // Active round runtime
+  fuseTotalMs: 0,
+  fuseRemainingMs: 0,
+  lastTickAt: 0,
+  beatTimer: null,
+  detonateTimer: null,
+  beatToggle: false,
+  beatVisualTimer: null,
+  penaltyTimer: null,
+  passes: 0,
+  penalties: 0,
+  currentPrompt: '',
+  deckPool: [],
+  lastActionAt: 0,
+  lastPassAt: 0,
+  wakeLock: null,
+  toastTimer: null
+};
+
+// Safe storage helpers (incognito / quota / corrupt JSON safe).
+function readStorage(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStorage(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Ignore storage quota or restricted mode failures.
+  }
+}
+
+function removeStorage(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Ignore storage failures.
+  }
+}
+
+function safeParseJson(raw, fallback) {
+  if (!raw) return fallback;
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+// ==================== Pure WebAudio Synthesizer ====================
+const SoundEngine = {
+  ctx: null,
+
+  ensure() {
+    if (!state.soundEnabled) return null;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!this.ctx) this.ctx = new Ctx();
+      if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      return this.ctx;
+    } catch {
+      return null;
+    }
+  },
+
+  suspendIdle() {
+    if (this.ctx && this.ctx.state === 'running') {
+      try { this.ctx.suspend().catch(() => {}); } catch { /* ignore */ }
+    }
+  },
+
+  dispose() {
+    if (this.ctx) {
+      const ref = this.ctx;
+      this.ctx = null;
+      try { ref.close().catch(() => {}); } catch { /* ignore */ }
+    }
+  },
+
+  playBeat(tension, isEven) {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    // 1. Crisp mechanical watch escapement tick
+    const tickOsc = ctx.createOscillator();
+    const tickGain = ctx.createGain();
+    tickOsc.type = 'triangle';
+    const baseFreq = isEven ? 1240 : 980;
+    tickOsc.frequency.setValueAtTime(baseFreq + tension * 420, now);
+    tickOsc.frequency.exponentialRampToValueAtTime(220, now + 0.028);
+    tickGain.gain.setValueAtTime(0.08 + tension * 0.09, now);
+    tickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
+    tickOsc.connect(tickGain);
+    tickGain.connect(ctx.destination);
+    tickOsc.start(now);
+    tickOsc.stop(now + 0.036);
+
+    // 2. Sub heartbeat thump growing heavier as fuse closes in
+    const subOsc = ctx.createOscillator();
+    const subGain = ctx.createGain();
+    subOsc.type = 'sine';
+    const startHz = 86 + tension * 26;
+    subOsc.frequency.setValueAtTime(startHz, now);
+    subOsc.frequency.exponentialRampToValueAtTime(38, now + 0.11);
+    const subLevel = 0.09 + tension * 0.24;
+    subGain.gain.setValueAtTime(subLevel, now);
+    subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+    subOsc.connect(subGain);
+    subGain.connect(ctx.destination);
+    subOsc.start(now);
+    subOsc.stop(now + 0.14);
+  },
+
+  playRelayClick() {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.exponentialRampToValueAtTime(760, now + 0.045);
+    gain.gain.setValueAtTime(0.11, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.07);
+  },
+
+  playPassAlarm() {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const freqs = [660, 440];
+    freqs.forEach((hz, i) => {
+      const start = now + i * 0.075;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1600, start);
+      osc.frequency.setValueAtTime(hz, start);
+      osc.frequency.exponentialRampToValueAtTime(hz * 0.78, start + 0.07);
+      gain.gain.setValueAtTime(0.13, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.085);
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.09);
+    });
+  },
+
+  playDetonate() {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    // 1. Sub-bass impact drop
+    const boom = ctx.createOscillator();
+    const boomGain = ctx.createGain();
+    boom.type = 'sine';
+    boom.frequency.setValueAtTime(145, now);
+    boom.frequency.exponentialRampToValueAtTime(26, now + 0.65);
+    boomGain.gain.setValueAtTime(0.42, now);
+    boomGain.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+    boom.connect(boomGain);
+    boomGain.connect(ctx.destination);
+    boom.start(now);
+    boom.stop(now + 0.75);
+
+    // 2. Filtered noise blast burst
+    const len = Math.floor(ctx.sampleRate * 0.55);
+    const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.8);
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    const nFilter = ctx.createBiquadFilter();
+    nFilter.type = 'lowpass';
+    nFilter.frequency.setValueAtTime(2200, now);
+    nFilter.frequency.exponentialRampToValueAtTime(260, now + 0.55);
+    const nGain = ctx.createGain();
+    nGain.gain.setValueAtTime(0.32, now);
+    nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+    noise.connect(nFilter);
+    nFilter.connect(nGain);
+    nGain.connect(ctx.destination);
+    noise.start(now);
+
+    // 3. Two-cycle klaxon siren sweep
+    const siren = ctx.createOscillator();
+    const sGain = ctx.createGain();
+    const sFilter = ctx.createBiquadFilter();
+    sFilter.type = 'lowpass';
+    sFilter.frequency.setValueAtTime(2000, now);
+    siren.type = 'sawtooth';
+    siren.frequency.setValueAtTime(760, now + 0.04);
+    siren.frequency.linearRampToValueAtTime(360, now + 0.34);
+    siren.frequency.linearRampToValueAtTime(760, now + 0.64);
+    siren.frequency.linearRampToValueAtTime(260, now + 0.98);
+    sGain.gain.setValueAtTime(0.16, now + 0.04);
+    sGain.gain.exponentialRampToValueAtTime(0.001, now + 1.02);
+    siren.connect(sFilter);
+    sFilter.connect(sGain);
+    sGain.connect(ctx.destination);
+    siren.start(now + 0.04);
+    siren.stop(now + 1.04);
+  }
+};
+
+// ==================== Helpers ====================
+function t(key) {
+  const dict = messages[state.lang] || messages.en;
+  return dict[key] ?? messages.en[key] ?? key;
+}
+
+function randomUnit() {
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    const arr = new Uint32Array(1);
+    crypto.getRandomValues(arr);
+    return arr[0] / 4294967296;
+  }
+  return Math.random();
+}
+
+function computeHiddenFuseMs(fuseKey) {
+  const range = FUSE_RANGES[fuseKey] || FUSE_RANGES.standard;
+  const seconds = range[0] + randomUnit() * (range[1] - range[0]);
+  return Math.round(seconds * 1000);
+}
+
+function computeBeatIntervalMs(ratioRemaining) {
+  // Ratio goes 1.0 -> 0.0. Interval compresses smoothly from ~1120ms to ~135ms with subtle jitter.
+  const clamped = Math.max(0, Math.min(1, ratioRemaining));
+  const curved = Math.pow(clamped, 1.45);
+  const base = 135 + curved * 985;
+  const jitter = 0.96 + randomUnit() * 0.08;
+  return Math.max(120, Math.round(base * jitter));
+}
+
+function tensionBucket(ratioRemaining) {
+  if (ratioRemaining <= 0.24) return 'high';
+  if (ratioRemaining <= 0.52) return 'mid';
+  return 'low';
+}
+
+function pad2(n) {
+  return String(Math.max(0, n)).padStart(2, '0');
+}
+
+function vibrate(pattern) {
+  try {
+    if (navigator.vibrate) navigator.vibrate(pattern);
+  } catch {
+    // Ignore devices without vibration permission.
+  }
+}
+
+function shuffle(list) {
+  const copy = list.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(randomUnit() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+// ==================== Screen Wake Lock ====================
+async function requestWakeLock() {
+  try {
+    if ('wakeLock' in navigator && document.visibilityState === 'visible') {
+      state.wakeLock = await navigator.wakeLock.request('screen');
+      state.wakeLock.addEventListener('release', () => { state.wakeLock = null; }, { once: true });
+    }
+  } catch {
+    state.wakeLock = null;
+  }
+}
+
+function releaseWakeLock() {
+  if (state.wakeLock) {
+    try { state.wakeLock.release().catch(() => {}); } catch { /* ignore */ }
+    state.wakeLock = null;
+  }
+}
+
+// ==================== UI Elements ====================
+const els = {
+  appTitle: document.getElementById('appTitle'),
+  version: document.getElementById('version'),
+  btnSound: document.getElementById('btnSound'),
+  iconSoundOn: document.getElementById('iconSoundOn'),
+  iconSoundOff: document.getElementById('iconSoundOff'),
+  btnShareTop: document.getElementById('btnShareTop'),
+  language: document.getElementById('language'),
+  help: document.getElementById('help'),
+  helpDialog: document.getElementById('helpDialog'),
+  close: document.getElementById('close'),
+  blastFlash: document.getElementById('blastFlash'),
+  toast: document.getElementById('toast'),
+  // Setup
+  screenSetup: document.getElementById('screenSetup'),
+  deckCountMeta: document.getElementById('deckCountMeta'),
+  packGrid: document.getElementById('packGrid'),
+  fuseGroup: document.getElementById('fuseGroup'),
+  turnModeGroup: document.getElementById('turnModeGroup'),
+  recordStrip: document.getElementById('recordStrip'),
+  bestStreakValue: document.getElementById('bestStreakValue'),
+  btnStart: document.getElementById('btnStart'),
+  // Play
+  screenPlay: document.getElementById('screenPlay'),
+  armedBadge: document.getElementById('armedBadge'),
+  pulseDot: document.getElementById('pulseDot'),
+  playRangeBadge: document.getElementById('playRangeBadge'),
+  playPasses: document.getElementById('playPasses'),
+  btnAbort: document.getElementById('btnAbort'),
+  dialHousing: document.getElementById('dialHousing'),
+  dialTicks: document.getElementById('dialTicks'),
+  promptCard: document.getElementById('promptCard'),
+  playPackBadge: document.getElementById('playPackBadge'),
+  passCounterBadge: document.getElementById('passCounterBadge'),
+  promptText: document.getElementById('promptText'),
+  penaltyBadge: document.getElementById('penaltyBadge'),
+  btnPass: document.getElementById('btnPass'),
+  btnNext: document.getElementById('btnNext'),
+  nextSubLabel: document.getElementById('nextSubLabel'),
+  // Boom
+  screenBoom: document.getElementById('screenBoom'),
+  newRecordPill: document.getElementById('newRecordPill'),
+  boomPrompt: document.getElementById('boomPrompt'),
+  boomPasses: document.getElementById('boomPasses'),
+  boomPenalties: document.getElementById('boomPenalties'),
+  boomDuration: document.getElementById('boomDuration'),
+  boomBest: document.getElementById('boomBest'),
+  btnPlayAgain: document.getElementById('btnPlayAgain'),
+  btnBackSetup: document.getElementById('btnBackSetup'),
+  btnShareBoom: document.getElementById('btnShareBoom'),
+  // Custom deck in help
+  customCountLabel: document.getElementById('customCountLabel'),
+  customWordsInput: document.getElementById('customWordsInput'),
+  btnSaveCustom: document.getElementById('btnSaveCustom'),
+  btnClearCustom: document.getElementById('btnClearCustom'),
+  customStatus: document.getElementById('customStatus')
+};
+
+function showToast(text) {
+  if (!els.toast) return;
+  clearTimeout(state.toastTimer);
+  els.toast.textContent = text;
+  els.toast.hidden = false;
+  state.toastTimer = setTimeout(() => {
+    els.toast.hidden = true;
+  }, 1800);
+}
+
+function buildDialTicks() {
+  if (!els.dialTicks) return;
+  const ns = 'http://www.w3.org/2000/svg';
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < 60; i++) {
+    const angle = (i / 60) * Math.PI * 2 - Math.PI / 2;
+    const major = i % 5 === 0;
+    const r0 = major ? 136 : 140;
+    const r1 = 146;
+    const line = document.createElementNS(ns, 'line');
+    line.setAttribute('x1', (160 + Math.cos(angle) * r0).toFixed(2));
+    line.setAttribute('y1', (160 + Math.sin(angle) * r0).toFixed(2));
+    line.setAttribute('x2', (160 + Math.cos(angle) * r1).toFixed(2));
+    line.setAttribute('y2', (160 + Math.sin(angle) * r1).toFixed(2));
+    line.setAttribute('class', major ? 'dial-tick dial-tick-major' : 'dial-tick');
+    frag.appendChild(line);
+  }
+  els.dialTicks.replaceChildren(frag);
+}
+
+// ==================== Localization ====================
+function resolveInitialLanguage() {
+  const param = new URLSearchParams(location.search).get('lang');
+  const fromParam = matchLanguage(param);
+  if (fromParam) return fromParam;
+  const saved = readStorage(STORAGE_KEYS.lang);
+  if (saved && Object.hasOwn(messages, saved)) return saved;
+  return detectLanguage(navigator.languages, navigator.language);
+}
+
+function populateLanguageSelect() {
+  const select = els.language;
+  if (!select) return;
+  select.replaceChildren();
+  const autoOpt = document.createElement('option');
+  autoOpt.value = 'auto';
+  autoOpt.textContent = t('auto');
+  select.appendChild(autoOpt);
+  for (const [code, dict] of Object.entries(messages)) {
+    const opt = document.createElement('option');
+    opt.value = code;
+    opt.textContent = dict.name;
+    select.appendChild(opt);
+  }
+  const saved = readStorage(STORAGE_KEYS.lang);
+  select.value = saved && Object.hasOwn(messages, saved) ? saved : 'auto';
+}
+
+function applyLanguage(lang) {
+  state.lang = Object.hasOwn(messages, lang) ? lang : 'en';
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+  const title = t('appTitle');
+  document.title = title;
+  if (els.appTitle) els.appTitle.textContent = title;
+
+  const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+  const appNameMeta = document.querySelector('meta[name="application-name"]');
+  if (appleTitle) appleTitle.setAttribute('content', title);
+  if (appNameMeta) appNameMeta.setAttribute('content', title);
+
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    node.textContent = t(key);
+  }
+  for (const node of document.querySelectorAll('[data-placeholder]')) {
+    node.setAttribute('placeholder', t(node.dataset.placeholder));
+  }
+
+  if (els.btnSound) els.btnSound.setAttribute('aria-label', t(state.soundEnabled ? 'soundOn' : 'soundOff'));
+  if (els.btnShareTop) els.btnShareTop.setAttribute('aria-label', t('share'));
+  if (els.help) els.help.setAttribute('aria-label', t('help'));
+  if (els.close) els.close.setAttribute('aria-label', t('close'));
+  if (els.language) els.language.setAttribute('aria-label', t('language'));
+  if (els.btnAbort) els.btnAbort.setAttribute('aria-label', t('abort'));
+  if (els.nextSubLabel) els.nextSubLabel.textContent = t(state.turnMode === 'samePrompt' ? 'nextSubSame' : 'nextSubNew');
+
+  populateLanguageSelect();
+  renderPackGrid();
+  updateDeckCountMeta();
+  updatePlayBadges();
+}
+
+// ==================== Setup Rendering ====================
+const PACK_META = [
+  { id: 'mix', labelKey: 'packMix' },
+  { id: 'dinner', labelKey: 'packDinner' },
+  { id: 'roadtrip', labelKey: 'packRoadtrip' },
+  { id: 'family', labelKey: 'packFamily' },
+  { id: 'speed', labelKey: 'packSpeed' },
+  { id: 'custom', labelKey: 'packCustom' }
+];
+
+function getPackLabel(id) {
+  const entry = PACK_META.find(p => p.id === id);
+  return entry ? t(entry.labelKey) : id;
+}
+
+function renderPackGrid() {
+  if (!els.packGrid) return;
+  const frag = document.createDocumentFragment();
+  for (const pack of PACK_META) {
+    const count = getPackItems(pack.id, state.lang, state.customItems).length;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pack-btn' + (state.packId === pack.id ? ' active' : '');
+    btn.dataset.pack = pack.id;
+    btn.setAttribute('role', 'radio');
+    btn.setAttribute('aria-checked', state.packId === pack.id ? 'true' : 'false');
+
+    const title = document.createElement('strong');
+    title.textContent = t(pack.labelKey);
+    const meta = document.createElement('span');
+    meta.className = 'pack-meta';
+    meta.textContent = `${count} ${t('cardsUnit')}`;
+    btn.append(title, meta);
+    btn.addEventListener('click', () => {
+      state.packId = pack.id;
+      savePrefs();
+      renderPackGrid();
+      updateDeckCountMeta();
+    });
+    frag.appendChild(btn);
+  }
+  els.packGrid.replaceChildren(frag);
+}
+
+function updateDeckCountMeta() {
+  const count = getPackItems(state.packId, state.lang, state.customItems).length;
+  if (els.deckCountMeta) els.deckCountMeta.textContent = `${count} ${t('cardsUnit')}`;
+  if (els.customCountLabel) els.customCountLabel.textContent = String(state.customItems.length);
+}
+
+function syncSetupSelections() {
+  for (const btn of els.fuseGroup.querySelectorAll('[data-fuse]')) {
+    const active = btn.dataset.fuse === state.fuseKey;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-checked', active ? 'true' : 'false');
+  }
+  for (const btn of els.turnModeGroup.querySelectorAll('[data-turn-mode]')) {
+    const active = btn.dataset.turnMode === state.turnMode;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-checked', active ? 'true' : 'false');
+  }
+  if (els.recordStrip && els.bestStreakValue) {
+    els.recordStrip.hidden = state.bestStreak <= 0;
+    els.bestStreakValue.textContent = String(state.bestStreak);
+  }
+  if (els.nextSubLabel) {
+    els.nextSubLabel.textContent = t(state.turnMode === 'samePrompt' ? 'nextSubSame' : 'nextSubNew');
+  }
+}
+
+function updateSoundUi() {
+  if (els.btnSound) {
+    els.btnSound.setAttribute('aria-pressed', state.soundEnabled ? 'true' : 'false');
+    els.btnSound.setAttribute('aria-label', t(state.soundEnabled ? 'soundOn' : 'soundOff'));
+  }
+  if (els.iconSoundOn) els.iconSoundOn.hidden = !state.soundEnabled;
+  if (els.iconSoundOff) els.iconSoundOff.hidden = state.soundEnabled;
+}
+
+function updatePlayBadges() {
+  const range = FUSE_RANGES[state.fuseKey] || FUSE_RANGES.standard;
+  if (els.playRangeBadge) els.playRangeBadge.textContent = `${range[0]}–${range[1]}s`;
+  if (els.playPackBadge) els.playPackBadge.textContent = getPackLabel(state.packId);
+  if (els.passCounterBadge) els.passCounterBadge.textContent = `${t('passCountLabel')} ${pad2(state.passes)}`;
+  if (els.playPasses) els.playPasses.textContent = pad2(state.passes);
+}
+
+// ==================== Persistence ====================
+function loadState() {
+  const soundRaw = readStorage(STORAGE_KEYS.sound);
+  if (soundRaw === '0' || soundRaw === 'false') state.soundEnabled = false;
+
+  const prefs = safeParseJson(readStorage(STORAGE_KEYS.prefs), null);
+  if (prefs && typeof prefs === 'object') {
+    if (PACK_META.some(p => p.id === prefs.packId)) state.packId = prefs.packId;
+    if (Object.hasOwn(FUSE_RANGES, prefs.fuseKey)) state.fuseKey = prefs.fuseKey;
+    if (prefs.turnMode === 'perTurn' || prefs.turnMode === 'samePrompt') state.turnMode = prefs.turnMode;
+  }
+
+  const custom = safeParseJson(readStorage(STORAGE_KEYS.custom), []);
+  if (Array.isArray(custom)) {
+    state.customItems = custom.filter(item => typeof item === 'string' && item.trim()).map(s => s.trim()).slice(0, 300);
+  }
+  if (els.customWordsInput) {
+    els.customWordsInput.value = state.customItems.join('\n');
+  }
+
+  const best = Number(readStorage(STORAGE_KEYS.best));
+  if (Number.isInteger(best) && best > 0 && best < 10000) state.bestStreak = best;
+}
+
+function savePrefs() {
+  writeStorage(STORAGE_KEYS.prefs, JSON.stringify({
+    packId: state.packId,
+    fuseKey: state.fuseKey,
+    turnMode: state.turnMode
+  }));
+}
+
+// ==================== Round Engine ====================
+function showScreen(name) {
+  els.screenSetup.hidden = name !== 'setup';
+  els.screenPlay.hidden = name !== 'play';
+  els.screenBoom.hidden = name !== 'boom';
+}
+
+function clearTimers() {
+  clearTimeout(state.beatTimer);
+  clearTimeout(state.detonateTimer);
+  clearTimeout(state.beatVisualTimer);
+  clearTimeout(state.penaltyTimer);
+  state.beatTimer = null;
+  state.detonateTimer = null;
+  state.beatVisualTimer = null;
+  state.penaltyTimer = null;
+}
+
+function refillDeck() {
+  const source = getPackItems(state.packId, state.lang, state.customItems);
+  state.deckPool = shuffle(source);
+}
+
+function drawNextPrompt(avoidCurrent) {
+  if (!state.deckPool.length) refillDeck();
+  if (!state.deckPool.length) return '';
+  let next = state.deckPool.pop();
+  if (avoidCurrent && state.deckPool.length > 0 && next === state.currentPrompt) {
+    const swap = state.deckPool.pop();
+    state.deckPool.unshift(next);
+    next = swap;
+  }
+  state.currentPrompt = next;
+  if (els.promptText) els.promptText.textContent = next;
+  if (els.promptCard) {
+    els.promptCard.classList.remove('is-swap');
+    void els.promptCard.offsetWidth;
+    els.promptCard.classList.add('is-swap');
+    setTimeout(() => els.promptCard?.classList.remove('is-swap'), 160);
+  }
+  return next;
+}
+
+function updateRemainingFromClock() {
+  const now = performance.now();
+  const elapsed = Math.max(0, now - state.lastTickAt);
+  state.lastTickAt = now;
+  state.fuseRemainingMs = Math.max(0, state.fuseRemainingMs - elapsed);
+  return state.fuseRemainingMs;
+}
+
+function applyTensionUi(ratio) {
+  const level = tensionBucket(ratio);
+  if (els.dialHousing) els.dialHousing.dataset.tension = level;
+  if (els.armedBadge) els.armedBadge.dataset.tension = level;
+}
+
+function triggerBeatVisual(ratio) {
+  if (els.dialHousing) {
+    els.dialHousing.classList.add('is-beat');
+  }
+  if (els.pulseDot) {
+    els.pulseDot.classList.add('beat');
+  }
+  clearTimeout(state.beatVisualTimer);
+  state.beatVisualTimer = setTimeout(() => {
+    els.dialHousing?.classList.remove('is-beat');
+    els.pulseDot?.classList.remove('beat');
+  }, Math.min(180, Math.round(computeBeatIntervalMs(ratio) * 0.45)));
+}
+
+function scheduleNextBeat() {
+  if (roundState !== 'armed') return;
+  const rem = updateRemainingFromClock();
+  if (rem <= 0) {
+    detonate();
+    return;
+  }
+  const ratio = state.fuseTotalMs > 0 ? rem / state.fuseTotalMs : 0;
+  applyTensionUi(ratio);
+  const tension = 1 - Math.max(0, Math.min(1, ratio));
+  state.beatToggle = !state.beatToggle;
+  SoundEngine.playBeat(tension, state.beatToggle);
+  triggerBeatVisual(ratio);
+  if (ratio < 0.34) vibrate(ratio < 0.16 ? 26 : 14);
+
+  const nextDelay = Math.min(rem, computeBeatIntervalMs(ratio));
+  clearTimeout(state.beatTimer);
+  state.beatTimer = setTimeout(scheduleNextBeat, nextDelay);
+}
+
+function scheduleDetonation() {
+  clearTimeout(state.detonateTimer);
+  const rem = Math.max(0, state.fuseRemainingMs);
+  state.detonateTimer = setTimeout(() => {
+    if (roundState !== 'armed') return;
+    updateRemainingFromClock();
+    detonate();
+  }, rem);
+}
+
+function startRound() {
+  const items = getPackItems(state.packId, state.lang, state.customItems);
+  if (!items.length) {
+    showToast(t('emptyCustom'));
+    if (els.helpDialog && !els.helpDialog.open) els.helpDialog.showModal();
+    return;
+  }
+
+  SoundEngine.ensure();
+  clearTimers();
+  roundState = 'armed';
+  state.passes = 0;
+  state.penalties = 0;
+  state.deckPool = shuffle(items);
+  state.fuseTotalMs = computeHiddenFuseMs(state.fuseKey);
+  state.fuseRemainingMs = state.fuseTotalMs;
+  state.lastTickAt = performance.now();
+  state.lastActionAt = 0;
+  state.lastPassAt = 0;
+  state.beatToggle = false;
+
+  if (els.penaltyBadge) els.penaltyBadge.hidden = true;
+  els.dialHousing?.classList.remove('is-penalized', 'is-beat');
+  els.blastFlash?.classList.remove('is-flashing', 'is-penalty');
+  applyTensionUi(1);
+  updatePlayBadges();
+  drawNextPrompt(false);
+  showScreen('play');
+  requestWakeLock();
+
+  scheduleDetonation();
+  scheduleNextBeat();
+}
+
+function handleNextPlayer() {
+  if (roundState !== 'armed') return;
+  const now = performance.now();
+  if (now - state.lastActionAt < NEXT_DEBOUNCE_MS) return;
+  state.lastActionAt = now;
+
+  updateRemainingFromClock();
+  if (state.fuseRemainingMs <= 0) {
+    detonate();
+    return;
+  }
+
+  state.passes += 1;
+  if (els.playPasses) els.playPasses.textContent = pad2(state.passes);
+  SoundEngine.playRelayClick();
+  vibrate(18);
+  if (state.turnMode === 'perTurn') {
+    drawNextPrompt(true);
+  } else if (els.promptCard) {
+    els.promptCard.classList.remove('is-swap');
+    void els.promptCard.offsetWidth;
+    els.promptCard.classList.add('is-swap');
+    setTimeout(() => els.promptCard?.classList.remove('is-swap'), 140);
+  }
+}
+
+function handlePassPenalty() {
+  if (roundState !== 'armed') return;
+  const now = performance.now();
+  if (now - state.lastPassAt < PASS_DEBOUNCE_MS) return;
+  state.lastPassAt = now;
+
+  updateRemainingFromClock();
+  state.penalties += 1;
+  state.fuseRemainingMs = Math.max(0, state.fuseRemainingMs - PASS_PENALTY_MS);
+  if (els.passCounterBadge) els.passCounterBadge.textContent = `${t('passCountLabel')} ${pad2(state.penalties)}`;
+  SoundEngine.playPassAlarm();
+  vibrate([55, 35, 55]);
+
+  if (els.blastFlash) {
+    els.blastFlash.classList.remove('is-flashing', 'is-penalty');
+    void els.blastFlash.offsetWidth;
+    els.blastFlash.classList.add('is-penalty');
+  }
+  if (els.dialHousing) {
+    els.dialHousing.classList.add('is-penalized');
+    clearTimeout(state.penaltyTimer);
+    state.penaltyTimer = setTimeout(() => {
+      els.dialHousing?.classList.remove('is-penalized');
+      if (els.penaltyBadge) els.penaltyBadge.hidden = true;
+    }, 680);
+  }
+  if (els.penaltyBadge) els.penaltyBadge.hidden = false;
+
+  if (state.fuseRemainingMs <= 0) {
+    detonate();
+    return;
+  }
+
+  drawNextPrompt(true);
+  const ratio = state.fuseTotalMs > 0 ? state.fuseRemainingMs / state.fuseTotalMs : 0;
+  applyTensionUi(ratio);
+  scheduleDetonation();
+  clearTimeout(state.beatTimer);
+  state.beatTimer = setTimeout(scheduleNextBeat, Math.min(state.fuseRemainingMs, computeBeatIntervalMs(ratio)));
+}
+
+function detonate() {
+  if (roundState === 'boom') return;
+  clearTimers();
+  releaseWakeLock();
+  roundState = 'boom';
+
+  SoundEngine.playDetonate();
+  vibrate([450, 120, 450, 120, 680]);
+  if (els.blastFlash) {
+    els.blastFlash.classList.remove('is-penalty', 'is-flashing');
+    void els.blastFlash.offsetWidth;
+    els.blastFlash.classList.add('is-flashing');
+  }
+
+  const isNewRecord = state.passes > state.bestStreak;
+  if (isNewRecord) {
+    state.bestStreak = state.passes;
+    writeStorage(STORAGE_KEYS.best, String(state.bestStreak));
+  }
+
+  if (els.newRecordPill) els.newRecordPill.hidden = !isNewRecord;
+  if (els.boomPrompt) els.boomPrompt.textContent = state.currentPrompt || '—';
+  if (els.boomPasses) els.boomPasses.textContent = String(state.passes);
+  if (els.boomPenalties) els.boomPenalties.textContent = String(state.penalties);
+  if (els.boomDuration) els.boomDuration.textContent = (state.fuseTotalMs / 1000).toFixed(1) + 's';
+  if (els.boomBest) els.boomBest.textContent = String(state.bestStreak);
+
+  syncSetupSelections();
+  showScreen('boom');
+}
+
+function abortRound() {
+  clearTimers();
+  releaseWakeLock();
+  SoundEngine.suspendIdle();
+  roundState = 'setup';
+  els.blastFlash?.classList.remove('is-flashing', 'is-penalty');
+  els.dialHousing?.classList.remove('is-beat', 'is-penalized');
+  syncSetupSelections();
+  showScreen('setup');
+}
+
+// ==================== Share (R053) ====================
+async function shareText(text) {
+  const shareUrl = location.protocol === 'https:' ? location.origin + location.pathname : 'https://peterkuo.github.io/blackbox-bomb/';
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: t('appTitle'), text, url: shareUrl });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  const combined = `${text} ${shareUrl}`;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(combined);
+      showToast(t('copied'));
+      return;
+    }
+  } catch {
+    // Fall through to execCommand fallback.
+  }
+  try {
+    const tmp = document.createElement('textarea');
+    tmp.value = combined;
+    tmp.setAttribute('readonly', '');
+    tmp.style.position = 'fixed';
+    tmp.style.opacity = '0';
+    document.body.appendChild(tmp);
+    tmp.select();
+    document.execCommand('copy');
+    tmp.remove();
+    showToast(t('copied'));
+  } catch {
+    showToast(t('copied'));
+  }
+}
+
+// ==================== Event Wiring ====================
+function bindEvents() {
+  els.btnSound.addEventListener('click', () => {
+    state.soundEnabled = !state.soundEnabled;
+    writeStorage(STORAGE_KEYS.sound, state.soundEnabled ? '1' : '0');
+    updateSoundUi();
+    if (!state.soundEnabled) SoundEngine.suspendIdle();
+    else SoundEngine.playRelayClick();
+  });
+
+  els.btnShareTop.addEventListener('click', () => {
+    shareText(`${t('appTitle')} — ${t('hiddenFuseNote')}`);
+  });
+
+  els.language.addEventListener('change', () => {
+    const value = els.language.value;
+    if (value === 'auto') {
+      removeStorage(STORAGE_KEYS.lang);
+      applyLanguage(detectLanguage(navigator.languages, navigator.language));
+    } else if (Object.hasOwn(messages, value)) {
+      writeStorage(STORAGE_KEYS.lang, value);
+      applyLanguage(value);
+    }
+  });
+
+  els.help.addEventListener('click', () => {
+    if (els.customWordsInput) els.customWordsInput.value = state.customItems.join('\n');
+    updateDeckCountMeta();
+    if (els.customStatus) els.customStatus.textContent = '';
+    els.helpDialog.showModal();
+  });
+
+  for (const btn of els.fuseGroup.querySelectorAll('[data-fuse]')) {
+    btn.addEventListener('click', () => {
+      state.fuseKey = btn.dataset.fuse;
+      savePrefs();
+      syncSetupSelections();
+    });
+  }
+
+  for (const btn of els.turnModeGroup.querySelectorAll('[data-turn-mode]')) {
+    btn.addEventListener('click', () => {
+      state.turnMode = btn.dataset.turnMode;
+      savePrefs();
+      syncSetupSelections();
+    });
+  }
+
+  els.btnStart.addEventListener('click', startRound);
+  els.btnNext.addEventListener('click', handleNextPlayer);
+  els.btnPass.addEventListener('click', handlePassPenalty);
+  els.btnAbort.addEventListener('click', abortRound);
+  els.btnPlayAgain.addEventListener('click', startRound);
+  els.btnBackSetup.addEventListener('click', abortRound);
+
+  els.btnShareBoom.addEventListener('click', () => {
+    const range = FUSE_RANGES[state.fuseKey] || FUSE_RANGES.standard;
+    const summary = `${t('appTitle')} · ${getPackLabel(state.packId)} (${range[0]}–${range[1]}s) · ${t('survivedLabel')}: ${state.passes} · ${t('penaltiesLabel')}: ${state.penalties} · ${t('bestStreakLabel')}: ${state.bestStreak}`;
+    shareText(summary);
+  });
+
+  els.btnSaveCustom.addEventListener('click', () => {
+    const lines = els.customWordsInput.value
+      .split(/\r?\n/)
+      .map(s => s.trim())
+      .filter(Boolean)
+      .slice(0, 300);
+    state.customItems = lines;
+    writeStorage(STORAGE_KEYS.custom, JSON.stringify(lines));
+    els.customWordsInput.value = lines.join('\n');
+    if (lines.length) state.packId = 'custom';
+    savePrefs();
+    renderPackGrid();
+    updateDeckCountMeta();
+    if (els.customStatus) els.customStatus.textContent = `${t('customSaved')} (${lines.length})`;
+  });
+
+  els.btnClearCustom.addEventListener('click', () => {
+    state.customItems = [];
+    removeStorage(STORAGE_KEYS.custom);
+    els.customWordsInput.value = '';
+    if (state.packId === 'custom') state.packId = 'mix';
+    savePrefs();
+    renderPackGrid();
+    updateDeckCountMeta();
+    if (els.customStatus) els.customStatus.textContent = t('customCleared');
+  });
+
+  document.addEventListener('keydown', event => {
+    if (els.helpDialog?.open) return;
+    if (event.target && /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return;
+    if (roundState === 'armed') {
+      if (event.code === 'Space' || event.key === 'Enter') {
+        if (event.target && event.target.tagName === 'BUTTON' && event.target.id === 'btnPass') return;
+        if (event.target && event.target.tagName === 'BUTTON' && event.target.id === 'btnAbort') return;
+        event.preventDefault();
+        handleNextPlayer();
+      } else if (event.key.toLowerCase() === 'p') {
+        event.preventDefault();
+        handlePassPenalty();
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        abortRound();
+      }
+    } else if (roundState === 'boom' && event.key === 'Escape') {
+      event.preventDefault();
+      abortRound();
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      SoundEngine.suspendIdle();
+      releaseWakeLock();
+    } else if (roundState === 'armed') {
+      requestWakeLock();
+    }
+  });
+
+  window.addEventListener('pagehide', () => {
+    clearTimers();
+    releaseWakeLock();
+    SoundEngine.dispose();
+  });
+}
+
+// ==================== Boot ====================
+function init() {
+  if (els.version && typeof RELEASE !== 'undefined') els.version.textContent = RELEASE;
+  buildDialTicks();
+  loadState();
+  applyLanguage(resolveInitialLanguage());
+  updateSoundUi();
+  syncSetupSelections();
+  bindEvents();
+  showScreen('setup');
+}
+
+init();
+</script>
+</body>
+</html>

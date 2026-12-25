@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#141619">
+  <meta name="apple-mobile-web-app-title" content="Blackbox Bomb">
+  <meta name="application-name" content="Blackbox Bomb">
+  <meta name="description" content="Blackbox Bomb — offline pass-the-phone party game with a hidden fuse, escalating heartbeat ticks, 140+ prompts per language, and custom decks.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Blackbox Bomb">
+  <meta property="og:description" content="Pass the phone before the hidden fuse detonates. Heartbeat audio ticks speed up as time nears zero. 100% offline.">
+  <title>Blackbox Bomb</title>
+  <!-- web:head -->
+  <meta property="og:url" content="https://peterkuo.github.io/blackbox-bomb/">
+  <meta property="og:image" content="https://peterkuo.github.io/blackbox-bomb/icons/app-512.png">
+  <meta name="twitter:card" content="summary">
+  <link rel="canonical" href="https://peterkuo.github.io/blackbox-bomb/">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./bomb-packs.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <div id="blastFlash" class="blast-flash" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="topbar" id="topbar">
+      <div class="brand">
+        <strong id="appTitle">Blackbox Bomb</strong>
+        <span class="version-line" dir="ltr"><small id="version"></small><span> · Beta</span><span> by TaiOne</span></span>
+      </div>
+      <div class="topbar-actions">
+        <button id="btnSound" class="icon-btn" type="button" aria-label="Sound on" aria-pressed="true">
+          <svg id="iconSoundOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5 6 9H2v6h4l5 4V5Z"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg id="iconSoundOff" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <path d="M11 5 6 9H2v6h4l5 4V5Z"/>
+            <path d="m22 9-6 6"/>
+            <path d="m16 9 6 6"/>
+          </svg>
+        </button>
+        <button id="btnShareTop" class="icon-btn" type="button" aria-label="Share">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12"/>
+            <path d="m7 8 5-5 5 5"/>
+            <path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>
+          </svg>
+        </button>
+        <select id="language" aria-label="Language"></select>
+        <button id="help" class="icon-btn help-btn" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <main id="stage" class="stage">
+      <!-- ==================== SETUP ==================== -->
+      <section id="screenSetup" class="screen screen-setup" aria-labelledby="packHeading">
+        <div class="instrument-panel">
+          <div class="section-head">
+            <h2 id="packHeading" data-text="pickPack">Prompt Deck</h2>
+            <span id="deckCountMeta" class="meta-num" dir="ltr">140</span>
+          </div>
+          <div id="packGrid" class="pack-grid" role="radiogroup" aria-labelledby="packHeading"></div>
+        </div>
+
+        <div class="setup-row">
+          <div class="instrument-panel">
+            <div class="section-head">
+              <h2 id="fuseHeading" data-text="fuseLabel">Hidden Fuse Range</h2>
+            </div>
+            <div id="fuseGroup" class="fuse-grid" role="radiogroup" aria-labelledby="fuseHeading">
+              <button type="button" class="seg-btn" data-fuse="fast" role="radio" aria-checked="false">
+                <strong data-text="fuseFast">Fast</strong>
+                <span class="meta-num" dir="ltr">15–30s</span>
+              </button>
+              <button type="button" class="seg-btn active" data-fuse="standard" role="radio" aria-checked="true">
+                <strong data-text="fuseStandard">Standard</strong>
+                <span class="meta-num" dir="ltr">20–45s</span>
+              </button>
+              <button type="button" class="seg-btn" data-fuse="torture" role="radio" aria-checked="false">
+                <strong data-text="fuseTorture">Torture</strong>
+                <span class="meta-num" dir="ltr">30–60s</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="instrument-panel">
+            <div class="section-head">
+              <h2 id="turnModeHeading" data-text="turnModeLabel">Prompt Flow</h2>
+            </div>
+            <div id="turnModeGroup" class="mode-grid" role="radiogroup" aria-labelledby="turnModeHeading">
+              <button type="button" class="seg-btn active" data-turn-mode="perTurn" role="radio" aria-checked="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                  <path d="M3 3v5h5"/>
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                  <path d="M16 16h5v5"/>
+                </svg>
+                <span data-text="turnPerTurn">New per turn</span>
+              </button>
+              <button type="button" class="seg-btn" data-turn-mode="samePrompt" role="radio" aria-checked="false">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="4" y="6" width="16" height="12" rx="2"/>
+                  <path d="M8 12h8"/>
+                </svg>
+                <span data-text="turnSame">Same prompt relay</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="recordStrip" class="record-strip" hidden>
+          <span class="record-label">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2Z"/>
+            </svg>
+            <span data-text="bestStreakLabel">Best Streak</span>
+          </span>
+          <strong id="bestStreakValue" class="meta-num" dir="ltr">0</strong>
+        </div>
+
+        <div class="start-dock">
+          <button id="btnStart" class="btn-arm" type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/>
+              <circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/>
+            </svg>
+            <span data-text="armStart">Arm &amp; Start</span>
+          </button>
+          <p class="key-hint" data-text="keyHint">Keys: Space / Enter Next · P Pass (−3s) · Esc Abort</p>
+        </div>
+      </section>
+
+      <!-- ==================== ACTIVE PLAY (HIDDEN FUSE) ==================== -->
+      <section id="screenPlay" class="screen screen-play" hidden>
+        <div class="play-hud">
+          <div class="hud-left">
+            <span id="armedBadge" class="armed-badge" data-tension="low">
+              <span id="pulseDot" class="pulse-dot" aria-hidden="true"></span>
+              <span data-text="armedStatus">ARMED</span>
+            </span>
+            <span id="playRangeBadge" class="range-chip" dir="ltr">20–45s</span>
+          </div>
+          <div class="hud-right" dir="ltr">
+            <span class="relay-counter" aria-live="polite">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"/>
+                <path d="m13 6 6 6-6 6"/>
+              </svg>
+              <strong id="playPasses">00</strong>
+            </span>
+            <button id="btnAbort" class="hud-abort-btn" type="button" aria-label="Abort">
+              <span data-text="abort">Abort</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="dialHousing" class="dial-housing" data-tension="low">
+          <svg class="dial-svg" viewBox="0 0 320 320" aria-hidden="true">
+            <circle cx="160" cy="160" r="146" class="dial-track"/>
+            <g id="dialTicks"></g>
+            <circle id="pulseRingA" cx="160" cy="160" r="118" class="pulse-ring"/>
+            <circle id="pulseRingB" cx="160" cy="160" r="134" class="pulse-ring pulse-ring-outer"/>
+          </svg>
+
+          <div id="promptCard" class="prompt-card" role="region" aria-live="polite">
+            <div class="prompt-meta-row">
+              <span id="playPackBadge" class="card-tag"></span>
+              <span id="passCounterBadge" class="card-tag pass-tag" dir="ltr">PASS 00</span>
+            </div>
+            <div id="promptText" class="prompt-text">—</div>
+            <div class="prompt-foot">
+              <span class="fuse-hidden-label" data-text="hiddenFuseNote">Time hidden · Follow the heartbeat</span>
+              <span id="penaltyBadge" class="penalty-badge" dir="ltr" hidden>−3s</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-deck">
+          <button id="btnPass" class="btn-pass" type="button">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M13 5 20 12 13 19"/>
+              <path d="M6 5 13 12 6 19"/>
+            </svg>
+            <span data-text="passBtn">PASS</span>
+            <span class="pass-cost" dir="ltr">−3s</span>
+          </button>
+
+          <button id="btnNext" class="btn-next" type="button">
+            <span class="next-label-row">
+              <span data-text="nextBtn">NEXT PLAYER</span>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"/>
+                <path d="m12 5 7 7-7 7"/>
+              </svg>
+            </span>
+            <small id="nextSubLabel" data-text="nextSubNew">Swap prompt &amp; hand off</small>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== DETONATION ==================== -->
+      <section id="screenBoom" class="screen screen-boom" hidden aria-labelledby="boomHeading">
+        <div class="boom-card">
+          <div class="boom-head">
+            <svg class="boom-icon" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 7v5"/>
+              <circle cx="12" cy="16" r="1" fill="currentColor" stroke="none"/>
+            </svg>
+            <h2 id="boomHeading" data-text="boomTitle">DETONATED</h2>
+            <p class="boom-sub" data-text="boomSub">The blackbox reached zero</p>
+            <span id="newRecordPill" class="record-pill" hidden data-text="newRecord">NEW RECORD</span>
+          </div>
+
+          <div class="caught-box">
+            <span class="caught-label" data-text="caughtPromptLabel">Final Prompt</span>
+            <strong id="boomPrompt" class="caught-prompt">—</strong>
+          </div>
+
+          <div class="boom-stats" dir="ltr">
+            <div class="stat-tile stat-primary">
+              <strong id="boomPasses">0</strong>
+              <span data-text="survivedLabel">Survived Passes</span>
+            </div>
+            <div class="stat-tile">
+              <strong id="boomPenalties">0</strong>
+              <span data-text="penaltiesLabel">PASS Penalties</span>
+            </div>
+            <div class="stat-tile">
+              <strong id="boomDuration">0.0s</strong>
+              <span data-text="trueFuseLabel">Actual Fuse</span>
+            </div>
+          </div>
+
+          <div class="boom-meta-row">
+            <span data-text="bestStreakLabel">Best Streak</span>
+            <strong id="boomBest" class="meta-num" dir="ltr">0</strong>
+          </div>
+        </div>
+
+        <div class="boom-actions">
+          <button id="btnPlayAgain" class="btn-arm" type="button" data-text="playAgain">Play Again</button>
+          <div class="boom-sub-actions">
+            <button id="btnBackSetup" class="btn-secondary" type="button" data-text="backSetup">Change Setup</button>
+            <button id="btnShareBoom" class="btn-secondary" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12"/>
+                <path d="m7 8 5-5 5 5"/>
+                <path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>
+              </svg>
+              <span data-text="shareRecap">Share Result</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="dialog-block">
+      <h3 data-text="howTitle">How to Play</h3>
+      <p data-text="howText"></p>
+      <p class="dialog-note" data-text="promptLangNote"></p>
+    </section>
+
+    <section class="dialog-block">
+      <div class="dialog-row-head">
+        <h3 data-text="customTitle">Custom Prompt Deck</h3>
+        <span id="customCountLabel" class="meta-num" dir="ltr">0</span>
+      </div>
+      <p data-text="customDesc"></p>
+      <textarea id="customWordsInput" rows="5" data-placeholder="customPlaceholder" placeholder="Something inside a glovebox"></textarea>
+      <div class="custom-actions">
+        <button id="btnSaveCustom" class="btn-secondary" type="button" data-text="customSave">Save Deck</button>
+        <button id="btnClearCustom" class="btn-ghost" type="button" data-text="clear">Clear</button>
+        <span id="customStatus" class="meta-line" role="status"></span>
+      </div>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="blackbox-bomb.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <p class="dir-link-row"><a href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="directoryLink">More free offline tools</a></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+    </footer>
+  </dialog>
+</body>
+</html>
