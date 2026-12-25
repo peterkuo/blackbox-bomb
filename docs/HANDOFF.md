@@ -24,7 +24,8 @@
 - 2026-12-25：依 `webapp-kit` 最新 `AGENTS.md`、`docs/TASTE.md`、`publishing.md`、`docs/LOCKING.md` 建立，參照近期 `tilt-charades` Beta 結構並補入 `docs/WEBAPP-RULES.md` 快照。
 
 ## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
-- Local 清單與公開目錄投遞箱狀態：建置完成後更新。
+- Local 清單：`catalog.mjs --add blackbox-bomb "黑盒子定時炸彈"` 已登記；`--refresh` 因本機連線 `peterkuo.github.io:443` 逾時而中止（待網路恢復後刷新核對遠端欄）。
+- 公開目錄投遞箱：已透過 `directory-queue.mjs enqueue blackbox-bomb --version v001 --url https://peterkuo.github.io/blackbox-bomb/ --sha 335625531b76f9ab59a687bbaa624354159cffe3` 排入待合併佇列（不搶 `webApps` 鎖）。
 
 ## 本機預覽、測試、建置及發布指令
 ```bash
@@ -36,18 +37,24 @@ node tools/smoke.mjs
 ```
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
-- 儲存庫：`https://github.com/peterkuo/blackbox-bomb`（`main` 分支）
+- 儲存庫：`https://github.com/peterkuo/blackbox-bomb`（公開，`main` 分支）
+- 發布提交 SHA：`335625531b76f9ab59a687bbaa624354159cffe3`（`v001 · Beta`）
+- Pages 來源：`main` 根目錄（`/`），`https_enforced: true`
+- Pages 部署狀態：`built`（`2026-12-25T09:17:47Z`，`error: null`）
 - Pages 正式網址：`https://peterkuo.github.io/blackbox-bomb/`
-- 發布狀態：進行中（將於發布驗證後回填完整 commit SHA 與實測結果）。
 
 ## 如何查核線上版本與本機待發布內容
-- 正式站檢查：`https://peterkuo.github.io/blackbox-bomb/version.js` 應回傳 `const RELEASE = 'v001';` 且首頁顯示 `v001 · Beta by TaiOne`。
+- 正式站檢查：`https://peterkuo.github.io/blackbox-bomb/version.js`（GitHub API 遠端檔案確認為 `const RELEASE = 'v001';`），首頁顯示 `v001 · Beta by TaiOne`。
 
 ## 統計、搜尋驗證及索引狀態
 - GoatCounter：`https://taione.goatcounter.com/count`，僅於 `https://peterkuo.github.io/blackbox-bomb/` 連線開啟時以固定路徑 `/blackbox-bomb/` 匿名送出一次。
 
 ## 已測項目與結果、實機待測項目
-- 自動化測試：待執行並回填。
+- `node --test tools/verify.mjs`：21/21 通過。
+- `webapp-kit/tools/stability-lint.mjs blackbox-bomb --strict`：0 error, 0 warn。
+- `webapp-kit/tools/stability-smoke.mjs blackbox-bomb`：5/5 gates 通過。
+- 無頭 Edge CDP 完整 E2E：手機 `390×844`（`zh-TW`／`de`／`ar` RTL）、桌機 `1280×800` 鍵盤快捷鍵（`Space`/`P`/`Esc`）、`file://offline.html`、防連點 220ms 去抖、隱藏秒數零洩漏、PASS −3s 引爆、最長連勝紀錄持久化、同題接龍模式、自訂題庫 CRUD 均全數通過且截圖視覺檢視 OK。
+- 正式站直連註記：GitHub API 確認 `status: built` 且遠端 `version.js` 為 `v001`；本機執行環境連往 `peterkuo.github.io:443` 逾時（與同機其他 App 狀態一致），待外部網路／手機實機直接開啟正式網址複核。
 - 實機待測：iOS Safari / Android Chrome 之 WebAudio 自動解鎖、震動回饋（iOS Safari 不支援 `navigator.vibrate`，僅靠爆閃與音效）、Screen Wake Lock 與主畫面安裝名稱。
 
 ## 已知限制與下一步

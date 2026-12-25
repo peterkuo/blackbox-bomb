@@ -23,4 +23,5 @@
 - 所有 `localStorage` 與 `JSON.parse` 皆以 `try/catch` 保護，避免無痕模式或損毀儲存值造成白屏。
 
 ## 📥 近期收件區
-- （待上線後回填正式提交 SHA 與驗證結果）
+- 2026-12-25：`v001 · Beta` 發布提交 `335625531b76f9ab59a687bbaa624354159cffe3`，GitHub Pages `https://peterkuo.github.io/blackbox-bomb/` 已 `built`（`2026-12-25T09:17:47Z`），已投遞 `directory-queue` 與登記 Local 清單；`verify.mjs` 21/21、`stability-lint` 0/0、`stability-smoke` 5/5、無頭 CDP E2E 全過。
+- 2026-12-25：因本機 `gh` OAuth token 缺 `workflow` scope，首版未推送 `.github/workflows/verify.yml`（與 `spot-report`、`tilt-charades` 一致）；本機連往 `peterkuo.github.io:443` 逾時，待手機／外網實機開啟複核。
