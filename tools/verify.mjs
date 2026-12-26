@@ -77,6 +77,14 @@ test('hidden fuse ranges enforce exact bounds and Beta header label exists', () 
   // Active play screen must never expose a countdown timer element
   const playSection = page.match(/<section id="screenPlay"[\s\S]*?<\/section>/)[0];
   assert.doesNotMatch(playSection, /id="playTimer"|id="countdownNum"|timer-bar-fill/);
+  // Topbar removes duplicate share button; play screen has mute badge; toast uses top-layer popover
+  assert.doesNotMatch(page, /id="btnShareTop"/);
+  assert.match(playSection, /id="muteAlertBadge"/);
+  assert.match(page, /id="toast"[^>]*popover="manual"/);
+  const appCode = read('app.js');
+  assert.match(appCode, /els\.language\.hidden\s*=\s*isPlaying/);
+  assert.match(appCode, /els\.help\.hidden\s*=\s*isPlaying/);
+  assert.match(appCode, /passCounterBadge\.textContent\s*=\s*`−3s ×\$\{state\.penalties\}`/);
 });
 
 test('one portable file with same version and full license', () => {

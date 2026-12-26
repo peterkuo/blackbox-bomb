@@ -31,7 +31,7 @@
   --signal: #e24a2b;
   --signal-deep: #b8371c;
   --amber: #d49022;
-  --top-gap: 14px;
+  --top-gap: 10px;
   --radius-sm: 10px;
   --radius-md: 16px;
   --radius-lg: 22px;
@@ -93,11 +93,11 @@ html, body {
   padding:
     calc(env(safe-area-inset-top, 0px) + var(--top-gap))
     max(16px, env(safe-area-inset-right, 0px))
-    max(20px, env(safe-area-inset-bottom, 0px))
+    max(16px, env(safe-area-inset-bottom, 0px))
     max(16px, env(safe-area-inset-left, 0px));
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
 }
 
 /* Header */
@@ -106,7 +106,7 @@ html, body {
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
-  padding-bottom: 12px;
+  padding-bottom: 10px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -198,7 +198,7 @@ html, body {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
 }
 
 /* Setup Panels */
@@ -206,10 +206,10 @@ html, body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: 16px;
+  padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -219,6 +219,29 @@ html, body {
   justify-content: space-between;
   gap: 8px;
 }
+
+.section-head-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.edit-custom-btn {
+  appearance: none;
+  min-height: 28px;
+  padding: 2px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface-sunk);
+  color: var(--ivory);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.edit-custom-btn:hover { background: var(--surface-raised); }
+.edit-custom-btn:focus-visible { outline: 2px solid var(--ivory); outline-offset: 2px; }
 
 .section-head h2 {
   margin: 0;
@@ -250,9 +273,9 @@ html, body {
   flex-direction: column;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 6px;
-  min-height: 68px;
-  padding: 12px 13px;
+  gap: 3px;
+  min-height: 54px;
+  padding: 9px 11px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--surface-sunk);
@@ -290,12 +313,15 @@ html, body {
 .setup-row {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 14px;
+  gap: 10px;
 }
 
 @media (min-width: 640px) {
+  .screen { gap: 14px; }
+  .instrument-panel { padding: 16px; gap: 12px; }
+  .pack-btn { min-height: 64px; padding: 11px 13px; gap: 5px; }
   .pack-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .setup-row { grid-template-columns: 1.15fr 1fr; }
+  .setup-row { grid-template-columns: 1.15fr 1fr; gap: 14px; }
 }
 
 .fuse-grid {
@@ -316,15 +342,15 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  min-height: 58px;
-  padding: 10px 8px;
+  gap: 2px;
+  min-height: 46px;
+  padding: 7px 6px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--surface-sunk);
   color: var(--ink);
   font: inherit;
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   text-align: center;
   cursor: pointer;
   transition: background 120ms ease, border-color 120ms ease;
@@ -385,14 +411,14 @@ html, body {
   justify-content: center;
   gap: 10px;
   width: 100%;
-  min-height: 62px;
-  padding: 14px 20px;
+  min-height: 54px;
+  padding: 12px 20px;
   border: 1px solid var(--signal);
   border-radius: var(--radius-md);
   background: var(--signal);
   color: #fff;
   font: inherit;
-  font-size: 1.08rem;
+  font-size: 1.06rem;
   font-weight: 700;
   letter-spacing: 0.01em;
   cursor: pointer;
@@ -410,6 +436,10 @@ html, body {
   font-size: 0.78rem;
   color: var(--ink-dim);
   overflow-wrap: anywhere;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .key-hint { display: none; }
 }
 
 /* ==================== ACTIVE PLAY ==================== */
@@ -471,6 +501,18 @@ html, body {
   background: var(--surface-sunk);
 }
 
+.mute-chip {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--amber);
+  padding: 5px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 144, 34, 0.55);
+  background: rgba(212, 144, 34, 0.12);
+}
+
 .relay-counter {
   display: inline-flex;
   align-items: center;
@@ -489,7 +531,7 @@ html, body {
 
 .hud-abort-btn {
   appearance: none;
-  min-height: 38px;
+  min-height: 44px;
   padding: 0 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -498,9 +540,16 @@ html, body {
   font: inherit;
   font-size: 0.82rem;
   cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
 }
 
 .hud-abort-btn:hover { color: var(--ink); border-color: var(--border-strong); background: var(--surface); }
+.hud-abort-btn.is-confirming {
+  border-color: var(--signal);
+  background: rgba(226, 74, 43, 0.18);
+  color: #ffb8aa;
+  font-weight: 700;
+}
 
 /* Centerpiece Radial Dial + Ceramic Ivory Prompt Card */
 .dial-housing {
@@ -510,17 +559,28 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px 8px;
+  padding: 20px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface-sunk);
   overflow: hidden;
-  transition: border-color 180ms ease;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
 }
 
-.dial-housing[data-tension="mid"] { border-color: rgba(212, 144, 34, 0.48); }
-.dial-housing[data-tension="high"] { border-color: rgba(226, 74, 43, 0.72); }
-.dial-housing.is-penalized { border-color: var(--signal); }
+.dial-housing[data-tension="mid"] { border-color: rgba(212, 144, 34, 0.56); }
+.dial-housing[data-tension="high"] { border-color: rgba(226, 74, 43, 0.82); }
+.dial-housing.is-beat[data-tension="low"] {
+  box-shadow: inset 0 0 0 1px rgba(242, 239, 232, 0.18), 0 0 24px rgba(242, 239, 232, 0.08);
+}
+.dial-housing.is-beat[data-tension="mid"] {
+  box-shadow: inset 0 0 0 2px rgba(212, 144, 34, 0.42), 0 0 32px rgba(212, 144, 34, 0.24);
+  background: #1d1b17;
+}
+.dial-housing.is-beat[data-tension="high"] {
+  box-shadow: inset 0 0 0 2px rgba(226, 74, 43, 0.72), 0 0 42px rgba(226, 74, 43, 0.38);
+  background: #221615;
+}
+.dial-housing.is-penalized { border-color: var(--signal); box-shadow: inset 0 0 0 2px var(--signal); }
 
 .dial-svg {
   position: absolute;
@@ -577,9 +637,9 @@ html, body {
 .prompt-card {
   position: relative;
   z-index: 2;
-  width: min(100%, 490px);
-  min-height: 196px;
-  padding: 18px 22px;
+  width: min(92%, 440px);
+  min-height: 184px;
+  padding: 16px 20px;
   border-radius: var(--radius-md);
   background: var(--ivory);
   color: var(--ivory-ink);
@@ -588,8 +648,16 @@ html, body {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 14px;
-  transition: transform 140ms ease;
+  gap: 12px;
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+.dial-housing.is-beat[data-tension="mid"] .prompt-card {
+  box-shadow: 0 0 0 2px rgba(212, 144, 34, 0.65), 0 12px 28px rgba(0, 0, 0, 0.38);
+}
+
+.dial-housing.is-beat[data-tension="high"] .prompt-card {
+  box-shadow: 0 0 0 3px rgba(226, 74, 43, 0.85), 0 12px 32px rgba(226, 74, 43, 0.3);
 }
 
 .prompt-card.is-swap {
@@ -614,6 +682,10 @@ html, body {
 .pass-tag {
   font-family: var(--mono);
   font-variant-numeric: tabular-nums;
+}
+
+.pass-tag.has-penalty {
+  color: var(--signal-deep);
 }
 
 .prompt-text {
@@ -674,6 +746,10 @@ html, body {
 
 .btn-pass:hover { background: rgba(226, 74, 43, 0.18); }
 .btn-pass:active { transform: translateY(1px); }
+.btn-pass:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
 
 .pass-cost {
   font-family: var(--mono);
@@ -895,11 +971,12 @@ html, body {
 
 .btn-ghost:hover { color: var(--ink); background: var(--surface); }
 
-/* Toast */
+/* Toast (R098 Top Layer popover) */
 .toast {
   position: fixed;
-  left: 50%;
-  bottom: max(24px, env(safe-area-inset-bottom, 0px));
+  inset: auto auto max(24px, env(safe-area-inset-bottom, 0px)) 50%;
+  margin: 0;
+  border: 0;
   transform: translateX(-50%);
   z-index: 120;
   padding: 9px 16px;
@@ -910,6 +987,8 @@ html, body {
   font-weight: 650;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
   pointer-events: none;
+  max-width: min(90vw, 420px);
+  text-align: center;
 }
 
 /* Help Dialog */
@@ -942,8 +1021,8 @@ dialog p { margin: 6px 0; font-size: 0.88rem; line-height: 1.5; color: var(--ink
 
 dialog #close {
   appearance: none;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--surface-sunk);
@@ -1079,13 +1158,6 @@ dialog footer pre {
             <path d="m16 9 6 6"/>
           </svg>
         </button>
-        <button id="btnShareTop" class="icon-btn" type="button" aria-label="Share">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 3v12"/>
-            <path d="m7 8 5-5 5 5"/>
-            <path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>
-          </svg>
-        </button>
         <select id="language" aria-label="Language"></select>
         <button id="help" class="icon-btn help-btn" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
@@ -1097,7 +1169,10 @@ dialog footer pre {
         <div class="instrument-panel">
           <div class="section-head">
             <h2 id="packHeading" data-text="pickPack">Prompt Deck</h2>
-            <span id="deckCountMeta" class="meta-num" dir="ltr">140</span>
+            <div class="section-head-meta">
+              <button id="btnEditCustom" class="edit-custom-btn" type="button" data-text="editCustom" hidden>Edit</button>
+              <span id="deckCountMeta" class="meta-num" dir="ltr">140</span>
+            </div>
           </div>
           <div id="packGrid" class="pack-grid" role="radiogroup" aria-labelledby="packHeading"></div>
         </div>
@@ -1179,6 +1254,7 @@ dialog footer pre {
               <span data-text="armedStatus">ARMED</span>
             </span>
             <span id="playRangeBadge" class="range-chip" dir="ltr">20–45s</span>
+            <span id="muteAlertBadge" class="mute-chip" data-text="mutedMode" hidden>MUTED</span>
           </div>
           <div class="hud-right" dir="ltr">
             <span class="relay-counter" aria-live="polite">
@@ -1205,7 +1281,7 @@ dialog footer pre {
           <div id="promptCard" class="prompt-card" role="region" aria-live="polite">
             <div class="prompt-meta-row">
               <span id="playPackBadge" class="card-tag"></span>
-              <span id="passCounterBadge" class="card-tag pass-tag" dir="ltr">PASS 00</span>
+              <span id="passCounterBadge" class="card-tag pass-tag" dir="ltr">−3s ×0</span>
             </div>
             <div id="promptText" class="prompt-text">—</div>
             <div class="prompt-foot">
@@ -1296,7 +1372,7 @@ dialog footer pre {
     </main>
   </div>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" hidden></div>
 
   <dialog id="helpDialog" aria-labelledby="guide">
     <form method="dialog">
@@ -1351,7 +1427,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1439,7 +1515,13 @@ const messages = {
     "customCleared": "Custom deck cleared",
     "howTitle": "How to Play",
     "howText": "Pick a deck and hidden fuse range. Exact remaining time is never shown—only the heartbeat tick and pulse ring speed up as detonation nears. Give one answer, tap the giant NEXT PLAYER bar, and pass the phone. Stuck? Tap PASS to swap prompts immediately, but the fuse drops by 3 seconds.",
-    "promptLangNote": "Built-in prompts: English & Traditional Chinese."
+    "promptLangNote": "Built-in prompts: English & Traditional Chinese.",
+    "abortConfirm": "Tap again",
+    "mutedMode": "MUTED",
+    "mutedToast": "Sound muted — watch the pulse",
+    "resumedNotice": "Fuse resumed",
+    "singlePromptPass": "Need at least 2 prompts to PASS",
+    "editCustom": "Edit"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -1523,7 +1605,13 @@ const messages = {
     "customCleared": "已清除自訂題庫",
     "howTitle": "玩法說明",
     "howText": "選好題庫與隱藏引爆區間即可開局。畫面絕不顯示精準剩餘秒數，只能靠逐漸加速的機械滴答心跳音與脈動光環逼近高潮。回答完畢按下整面下方超大「下一位」鍵再傳給旁邊的人；卡詞可按「PASS（−3s）」，立刻換題但隱藏引信直接縮短 3 秒。",
-    "promptLangNote": "內建題庫提供繁體中文與英文。"
+    "promptLangNote": "內建題庫提供繁體中文與英文。",
+    "abortConfirm": "再按終止",
+    "mutedMode": "靜音",
+    "mutedToast": "靜音中：請留意畫面脈動與震動",
+    "resumedNotice": "已恢復引信計時",
+    "singlePromptPass": "至少需要 2 題才能 PASS 換題",
+    "editCustom": "編輯"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1607,7 +1695,13 @@ const messages = {
     "customCleared": "已清除自定义题库",
     "howTitle": "玩法说明",
     "howText": "选好题库和隐藏引爆区间即可开始。界面不显示精准剩余秒数，仅通过加速滴答心跳音和光环脉动提示紧迫感。答完点击下方超大“下一位”按钮再传递；卡壳可点“PASS（−3s）”，立即换题但引信缩短 3 秒。",
-    "promptLangNote": "内置题库提供中文与英文。"
+    "promptLangNote": "内置题库提供中文与英文。",
+    "abortConfirm": "再按终止",
+    "mutedMode": "静音",
+    "mutedToast": "静音中：请留意画面脉动与震动",
+    "resumedNotice": "已恢复引信计时",
+    "singlePromptPass": "至少需要 2 题才能 PASS 换题",
+    "editCustom": "编辑"
   },
   "ja": {
     "name": "日本語",
@@ -1691,7 +1785,13 @@ const messages = {
     "customCleared": "削除しました",
     "howTitle": "遊び方",
     "howText": "残り秒数は表示されません。速くなる鼓動音とリングだけを頼りに答えて「次の人へ」を押して渡しましょう。詰まったら PASS（−3秒）。",
-    "promptLangNote": "内蔵お題は英語・繁体字中国語です。"
+    "promptLangNote": "内蔵お題は英語・繁体字中国語です。",
+    "abortConfirm": "もう一度押す",
+    "mutedMode": "消音",
+    "mutedToast": "消音中：画面の脈動と振動に注目",
+    "resumedNotice": "タイマー再開",
+    "singlePromptPass": "PASSには2問以上必要です",
+    "editCustom": "編集"
   },
   "ko": {
     "name": "한국어",
@@ -1775,7 +1875,13 @@ const messages = {
     "customCleared": "삭제 완료",
     "howTitle": "게임 방법",
     "howText": "정확한 남은 시간은 보이지 않습니다. 빨라지는 틱 소리와 링에 맞춰 답한 뒤 ‘다음 사람’을 눌러 넘기세요. PASS는 3초 단축됩니다.",
-    "promptLangNote": "기본 주제는 영어 및 번체 중국어로 제공됩니다."
+    "promptLangNote": "기본 주제는 영어 및 번체 중국어로 제공됩니다.",
+    "abortConfirm": "한 번 더 탭",
+    "mutedMode": "음소거",
+    "mutedToast": "음소거됨 — 화면 펄스와 진동 확인",
+    "resumedNotice": "타이머 재개됨",
+    "singlePromptPass": "PASS하려면 최소 2개 문제가 필요합니다",
+    "editCustom": "편집"
   },
   "es": {
     "name": "Español",
@@ -1859,7 +1965,13 @@ const messages = {
     "customCleared": "Borrado",
     "howTitle": "Cómo jugar",
     "howText": "Nunca se muestra el tiempo exacto. Responde y pulsa SIGUIENTE antes de que el latido llegue al final. PASS cambia de tema pero resta 3 segundos.",
-    "promptLangNote": "Temas integrados: inglés y chino tradicional."
+    "promptLangNote": "Temas integrados: inglés y chino tradicional.",
+    "abortConfirm": "Toca otra vez",
+    "mutedMode": "SILENCIO",
+    "mutedToast": "Sin sonido — sigue el pulso visual",
+    "resumedNotice": "Mecha reanudada",
+    "singlePromptPass": "Se necesitan al menos 2 temas para PASS",
+    "editCustom": "Editar"
   },
   "pt": {
     "name": "Português",
@@ -1943,7 +2055,13 @@ const messages = {
     "customCleared": "Limpo",
     "howTitle": "Como jogar",
     "howText": "O tempo exato fica oculto. Responda e toque em PRÓXIMO antes que o pulso chegue ao fim. PASS reduz 3 segundos.",
-    "promptLangNote": "Temas integrados: inglês e chinês tradicional."
+    "promptLangNote": "Temas integrados: inglês e chinês tradicional.",
+    "abortConfirm": "Toque de novo",
+    "mutedMode": "MUDO",
+    "mutedToast": "Sem som — observe o pulso visual",
+    "resumedNotice": "Pavio retomado",
+    "singlePromptPass": "Precisa de pelo menos 2 temas para PASS",
+    "editCustom": "Editar"
   },
   "fr": {
     "name": "Français",
@@ -2027,7 +2145,13 @@ const messages = {
     "customCleared": "Effacé",
     "howTitle": "Comment jouer",
     "howText": "Le temps restant est caché. Répondez puis appuyez sur SUIVANT avant l’explosion. PASS change de thème mais retire 3 secondes.",
-    "promptLangNote": "Thèmes intégrés : anglais et chinois traditionnel."
+    "promptLangNote": "Thèmes intégrés : anglais et chinois traditionnel.",
+    "abortConfirm": "Appuyer encore",
+    "mutedMode": "MUET",
+    "mutedToast": "Son coupé — suivez la pulsation",
+    "resumedNotice": "Mèche reprise",
+    "singlePromptPass": "Au moins 2 thèmes requis pour PASS",
+    "editCustom": "Modifier"
   },
   "de": {
     "name": "Deutsch",
@@ -2111,7 +2235,13 @@ const messages = {
     "customCleared": "Gelöscht",
     "howTitle": "Spielregeln",
     "howText": "Die Restzeit bleibt verborgen. Antworten und WEITER tippen, bevor der Takt explodiert. PASS verkürzt die Zeit um 3 Sekunden.",
-    "promptLangNote": "Integrierte Begriffe: Englisch & traditionelles Chinesisch."
+    "promptLangNote": "Integrierte Begriffe: Englisch & traditionelles Chinesisch.",
+    "abortConfirm": "Nochmal tippen",
+    "mutedMode": "STUMM",
+    "mutedToast": "Stummgeschaltet — achte auf den Puls",
+    "resumedNotice": "Zünder fortgesetzt",
+    "singlePromptPass": "Mindestens 2 Themen für PASS nötig",
+    "editCustom": "Bearbeiten"
   },
   "it": {
     "name": "Italiano",
@@ -2195,7 +2325,13 @@ const messages = {
     "customCleared": "Cancellato",
     "howTitle": "Come si gioca",
     "howText": "Il tempo residuo resta nascosto. Rispondi e tocca AVANTI prima dell’esplosione. PASS riduce la miccia di 3 secondi.",
-    "promptLangNote": "Temi integrati: inglese e cinese tradizionale."
+    "promptLangNote": "Temi integrati: inglese e cinese tradizionale.",
+    "abortConfirm": "Tocca ancora",
+    "mutedMode": "MUTO",
+    "mutedToast": "Audio muto — segui la pulsazione",
+    "resumedNotice": "Miccia ripresa",
+    "singlePromptPass": "Servono almeno 2 temi per PASS",
+    "editCustom": "Modifica"
   },
   "ru": {
     "name": "Русский",
@@ -2279,7 +2415,13 @@ const messages = {
     "customCleared": "Очищено",
     "howTitle": "Как играть",
     "howText": "Точное время скрыто. Ответьте и нажмите ДАЛЕЕ, пока пульс не ускорится до взрыва. PASS отнимает 3 секунды.",
-    "promptLangNote": "Встроенные темы: английский и традиционный китайский."
+    "promptLangNote": "Встроенные темы: английский и традиционный китайский.",
+    "abortConfirm": "Нажмите ещё раз",
+    "mutedMode": "БЕЗ ЗВУКА",
+    "mutedToast": "Звук выкл. — следите за пульсацией",
+    "resumedNotice": "Таймер возобновлён",
+    "singlePromptPass": "Для PASS нужно минимум 2 темы",
+    "editCustom": "Изм."
   },
   "tr": {
     "name": "Türkçe",
@@ -2363,7 +2505,13 @@ const messages = {
     "customCleared": "Temizlendi",
     "howTitle": "Nasıl oynanır",
     "howText": "Kalan süre gizlidir. Cevaplayıp SONRAKİ tuşuna basın. PASS süreyi 3 saniye kısaltır.",
-    "promptLangNote": "Yerleşik konular: İngilizce ve Geleneksel Çince."
+    "promptLangNote": "Yerleşik konular: İngilizce ve Geleneksel Çince.",
+    "abortConfirm": "Tekrar dokun",
+    "mutedMode": "SESSİZ",
+    "mutedToast": "Ses kapalı — görsel nabzı izle",
+    "resumedNotice": "Fitil devam ediyor",
+    "singlePromptPass": "PASS için en az 2 konu gerekli",
+    "editCustom": "Düzenle"
   },
   "ar": {
     "name": "العربية",
@@ -2447,7 +2595,13 @@ const messages = {
     "customCleared": "تم المسح",
     "howTitle": "طريقة اللعب",
     "howText": "الوقت المتبقي مخفي تمامًا. أجب ثم اضغط التالي قبل الانفجار. زر PASS يبدّل السؤال وينقص 3 ثوانٍ.",
-    "promptLangNote": "الأسئلة المدمجة بالإنجليزية والصينية التقليدية."
+    "promptLangNote": "الأسئلة المدمجة بالإنجليزية والصينية التقليدية.",
+    "abortConfirm": "اضغط مجدداً",
+    "mutedMode": "صامت",
+    "mutedToast": "الصوت مكتوم — راقب النبض البصري",
+    "resumedNotice": "تم استئناف الفتيل",
+    "singlePromptPass": "تحتاج إلى موضوعين على الأقل للتخطي",
+    "editCustom": "تعديل"
   },
   "hi": {
     "name": "हिन्दी",
@@ -2531,7 +2685,13 @@ const messages = {
     "customCleared": "हटाया गया",
     "howTitle": "कैसे खेलें",
     "howText": "शेष समय छिपा रहता है। जवाब देकर ‘अगला खिलाड़ी’ दबाएँ। PASS से 3 सेकंड घटते हैं।",
-    "promptLangNote": "बिल्ट-इन प्रश्न अंग्रेज़ी और पारंपरिक चीनी में हैं।"
+    "promptLangNote": "बिल्ट-इन प्रश्न अंग्रेज़ी और पारंपरिक चीनी में हैं।",
+    "abortConfirm": "फिर से टैप करें",
+    "mutedMode": "म्यूट",
+    "mutedToast": "आवाज़ बंद है — स्क्रीन पल्स देखें",
+    "resumedNotice": "फ्यूज़ फिर शुरू",
+    "singlePromptPass": "PASS के लिए कम से कम 2 विषय चाहिए",
+    "editCustom": "संपादित"
   },
   "bn": {
     "name": "বাংলা",
@@ -2615,7 +2775,13 @@ const messages = {
     "customCleared": "মুছে ফেলা হয়েছে",
     "howTitle": "খেলার নিয়ম",
     "howText": "বাকি সময় গোপন থাকে। উত্তর দিয়ে পরের জন বোতামে চাপুন। PASS দিলে ৩ সেকেন্ড কমে যায়।",
-    "promptLangNote": "বিল্ট-ইন প্রশ্ন ইংরেজি ও প্রথাগত চীনা ভাষায়।"
+    "promptLangNote": "বিল্ট-ইন প্রশ্ন ইংরেজি ও প্রথাগত চীনা ভাষায়।",
+    "abortConfirm": "আবার ট্যাপ করুন",
+    "mutedMode": "মিউট",
+    "mutedToast": "শব্দ বন্ধ — স্ক্রিন পালস দেখুন",
+    "resumedNotice": "ফিউজ আবার শুরু",
+    "singlePromptPass": "PASS-এর জন্য কমপক্ষে ২টি বিষয় দরকার",
+    "editCustom": "সম্পাদনা"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -2699,7 +2865,13 @@ const messages = {
     "customCleared": "Dihapus",
     "howTitle": "Cara main",
     "howText": "Sisa waktu selalu tersembunyi. Jawab lalu tekan BERIKUTNYA. PASS memotong waktu 3 detik.",
-    "promptLangNote": "Topik bawaan: Inggris & Mandarin Tradisional."
+    "promptLangNote": "Topik bawaan: Inggris & Mandarin Tradisional.",
+    "abortConfirm": "Ketuk lagi",
+    "mutedMode": "BISU",
+    "mutedToast": "Suara mati — perhatikan denyut layar",
+    "resumedNotice": "Sumbu dilanjutkan",
+    "singlePromptPass": "Perlu minimal 2 topik untuk PASS",
+    "editCustom": "Edit"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -2783,7 +2955,13 @@ const messages = {
     "customCleared": "Đã xóa",
     "howTitle": "Cách chơi",
     "howText": "Thời gian còn lại được giấu kín. Trả lời xong bấm NGƯỜI TIẾP để chuyền máy. PASS sẽ trừ 3 giây.",
-    "promptLangNote": "Câu hỏi sẵn có: tiếng Anh và tiếng Trung phồn thể."
+    "promptLangNote": "Câu hỏi sẵn có: tiếng Anh và tiếng Trung phồn thể.",
+    "abortConfirm": "Chạm lần nữa",
+    "mutedMode": "TẮT TIẾNG",
+    "mutedToast": "Đã tắt tiếng — theo dõi nhịp sáng",
+    "resumedNotice": "Đã tiếp tục đếm",
+    "singlePromptPass": "Cần ít nhất 2 chủ đề để PASS",
+    "editCustom": "Sửa"
   },
   "th": {
     "name": "ไทย",
@@ -2867,7 +3045,13 @@ const messages = {
     "customCleared": "ล้างแล้ว",
     "howTitle": "วิธีเล่น",
     "howText": "เวลาที่เหลือจะถูกซ่อนไว้ ตอบเสร็จแล้วกดคนถัดไปก่อนระเบิด กด PASS เพื่อเปลี่ยนคำถามแต่ลดเวลา 3 วินาที",
-    "promptLangNote": "คำถามในเครื่อง: อังกฤษและจีนตัวเต็ม"
+    "promptLangNote": "คำถามในเครื่อง: อังกฤษและจีนตัวเต็ม",
+    "abortConfirm": "แตะอีกครั้ง",
+    "mutedMode": "ปิดเสียง",
+    "mutedToast": "ปิดเสียงอยู่ — ดูจังหวะแสงบนหน้าจอ",
+    "resumedNotice": "นับเวลาต่อแล้ว",
+    "singlePromptPass": "ต้องมีอย่างน้อย 2 คำถามเพื่อ PASS",
+    "editCustom": "แก้ไข"
   }
 };
 
@@ -3258,10 +3442,14 @@ const state = {
   penaltyTimer: null,
   passes: 0,
   penalties: 0,
+  deckSize: 0,
   currentPrompt: '',
   deckPool: [],
   lastActionAt: 0,
   lastPassAt: 0,
+  pausedByHide: false,
+  abortConfirmPending: false,
+  abortConfirmTimer: null,
   wakeLock: null,
   toastTimer: null
 };
@@ -3552,7 +3740,6 @@ const els = {
   btnSound: document.getElementById('btnSound'),
   iconSoundOn: document.getElementById('iconSoundOn'),
   iconSoundOff: document.getElementById('iconSoundOff'),
-  btnShareTop: document.getElementById('btnShareTop'),
   language: document.getElementById('language'),
   help: document.getElementById('help'),
   helpDialog: document.getElementById('helpDialog'),
@@ -3561,6 +3748,7 @@ const els = {
   toast: document.getElementById('toast'),
   // Setup
   screenSetup: document.getElementById('screenSetup'),
+  btnEditCustom: document.getElementById('btnEditCustom'),
   deckCountMeta: document.getElementById('deckCountMeta'),
   packGrid: document.getElementById('packGrid'),
   fuseGroup: document.getElementById('fuseGroup'),
@@ -3573,6 +3761,7 @@ const els = {
   armedBadge: document.getElementById('armedBadge'),
   pulseDot: document.getElementById('pulseDot'),
   playRangeBadge: document.getElementById('playRangeBadge'),
+  muteAlertBadge: document.getElementById('muteAlertBadge'),
   playPasses: document.getElementById('playPasses'),
   btnAbort: document.getElementById('btnAbort'),
   dialHousing: document.getElementById('dialHousing'),
@@ -3609,9 +3798,28 @@ function showToast(text) {
   clearTimeout(state.toastTimer);
   els.toast.textContent = text;
   els.toast.hidden = false;
+  if (typeof els.toast.showPopover === 'function') {
+    try { els.toast.showPopover(); } catch { /* fallback to hidden attr */ }
+  }
   state.toastTimer = setTimeout(() => {
+    if (typeof els.toast.hidePopover === 'function') {
+      try { els.toast.hidePopover(); } catch { /* ignore */ }
+    }
     els.toast.hidden = true;
-  }, 1800);
+  }, 2000);
+}
+
+function openCustomEditor() {
+  if (els.customWordsInput) els.customWordsInput.value = state.customItems.join('\n');
+  updateDeckCountMeta();
+  if (els.customStatus) els.customStatus.textContent = '';
+  if (els.helpDialog && !els.helpDialog.open) els.helpDialog.showModal();
+  if (els.customWordsInput) {
+    els.customWordsInput.focus({ preventScroll: false });
+    if (typeof els.customWordsInput.scrollIntoView === 'function') {
+      els.customWordsInput.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
+  }
 }
 
 function buildDialTicks() {
@@ -3684,11 +3892,15 @@ function applyLanguage(lang) {
   }
 
   if (els.btnSound) els.btnSound.setAttribute('aria-label', t(state.soundEnabled ? 'soundOn' : 'soundOff'));
-  if (els.btnShareTop) els.btnShareTop.setAttribute('aria-label', t('share'));
   if (els.help) els.help.setAttribute('aria-label', t('help'));
   if (els.close) els.close.setAttribute('aria-label', t('close'));
   if (els.language) els.language.setAttribute('aria-label', t('language'));
-  if (els.btnAbort) els.btnAbort.setAttribute('aria-label', t('abort'));
+  if (els.btnAbort) {
+    const abortLabel = state.abortConfirmPending ? t('abortConfirm') : t('abort');
+    els.btnAbort.setAttribute('aria-label', abortLabel);
+    const span = els.btnAbort.querySelector('span');
+    if (span) span.textContent = abortLabel;
+  }
   if (els.nextSubLabel) els.nextSubLabel.textContent = t(state.turnMode === 'samePrompt' ? 'nextSubSame' : 'nextSubNew');
 
   populateLanguageSelect();
@@ -3735,10 +3947,14 @@ function renderPackGrid() {
       savePrefs();
       renderPackGrid();
       updateDeckCountMeta();
+      if (pack.id === 'custom' && state.customItems.length === 0) {
+        openCustomEditor();
+      }
     });
     frag.appendChild(btn);
   }
   els.packGrid.replaceChildren(frag);
+  if (els.btnEditCustom) els.btnEditCustom.hidden = state.packId !== 'custom';
 }
 
 function updateDeckCountMeta() {
@@ -3774,14 +3990,21 @@ function updateSoundUi() {
   }
   if (els.iconSoundOn) els.iconSoundOn.hidden = !state.soundEnabled;
   if (els.iconSoundOff) els.iconSoundOff.hidden = state.soundEnabled;
+  if (els.muteAlertBadge) els.muteAlertBadge.hidden = state.soundEnabled;
 }
 
 function updatePlayBadges() {
   const range = FUSE_RANGES[state.fuseKey] || FUSE_RANGES.standard;
   if (els.playRangeBadge) els.playRangeBadge.textContent = `${range[0]}–${range[1]}s`;
+  if (els.muteAlertBadge) els.muteAlertBadge.hidden = state.soundEnabled;
   if (els.playPackBadge) els.playPackBadge.textContent = getPackLabel(state.packId);
-  if (els.passCounterBadge) els.passCounterBadge.textContent = `${t('passCountLabel')} ${pad2(state.passes)}`;
+  if (els.passCounterBadge) {
+    els.passCounterBadge.textContent = `−3s ×${state.penalties}`;
+    els.passCounterBadge.classList.toggle('has-penalty', state.penalties > 0);
+    els.passCounterBadge.setAttribute('aria-label', `${t('penaltiesLabel')}: ${state.penalties}`);
+  }
   if (els.playPasses) els.playPasses.textContent = pad2(state.passes);
+  if (els.btnPass) els.btnPass.disabled = state.deckSize <= 1;
 }
 
 // ==================== Persistence ====================
@@ -3821,6 +4044,41 @@ function showScreen(name) {
   els.screenSetup.hidden = name !== 'setup';
   els.screenPlay.hidden = name !== 'play';
   els.screenBoom.hidden = name !== 'boom';
+  const isPlaying = name === 'play';
+  if (els.language) els.language.hidden = isPlaying;
+  if (els.help) els.help.hidden = isPlaying;
+}
+
+function resetAbortConfirm() {
+  clearTimeout(state.abortConfirmTimer);
+  state.abortConfirmTimer = null;
+  state.abortConfirmPending = false;
+  if (els.btnAbort) {
+    els.btnAbort.classList.remove('is-confirming');
+    els.btnAbort.setAttribute('aria-label', t('abort'));
+    const span = els.btnAbort.querySelector('span');
+    if (span) span.textContent = t('abort');
+  }
+}
+
+function requestAbortConfirm() {
+  if (roundState !== 'armed') {
+    abortRound();
+    return;
+  }
+  if (state.abortConfirmPending) {
+    abortRound();
+    return;
+  }
+  state.abortConfirmPending = true;
+  if (els.btnAbort) {
+    els.btnAbort.classList.add('is-confirming');
+    els.btnAbort.setAttribute('aria-label', t('abortConfirm'));
+    const span = els.btnAbort.querySelector('span');
+    if (span) span.textContent = t('abortConfirm');
+  }
+  clearTimeout(state.abortConfirmTimer);
+  state.abortConfirmTimer = setTimeout(resetAbortConfirm, 3000);
 }
 
 function clearTimers() {
@@ -3921,15 +4179,18 @@ function startRound() {
   const items = getPackItems(state.packId, state.lang, state.customItems);
   if (!items.length) {
     showToast(t('emptyCustom'));
-    if (els.helpDialog && !els.helpDialog.open) els.helpDialog.showModal();
+    openCustomEditor();
     return;
   }
 
   SoundEngine.ensure();
   clearTimers();
+  resetAbortConfirm();
   roundState = 'armed';
   state.passes = 0;
   state.penalties = 0;
+  state.deckSize = items.length;
+  state.pausedByHide = false;
   state.deckPool = shuffle(items);
   state.fuseTotalMs = computeHiddenFuseMs(state.fuseKey);
   state.fuseRemainingMs = state.fuseTotalMs;
@@ -3946,6 +4207,7 @@ function startRound() {
   drawNextPrompt(false);
   showScreen('play');
   requestWakeLock();
+  if (!state.soundEnabled) showToast(t('mutedToast'));
 
   scheduleDetonation();
   scheduleNextBeat();
@@ -3979,6 +4241,10 @@ function handleNextPlayer() {
 
 function handlePassPenalty() {
   if (roundState !== 'armed') return;
+  if (state.deckSize <= 1) {
+    showToast(t('singlePromptPass'));
+    return;
+  }
   const now = performance.now();
   if (now - state.lastPassAt < PASS_DEBOUNCE_MS) return;
   state.lastPassAt = now;
@@ -3986,7 +4252,7 @@ function handlePassPenalty() {
   updateRemainingFromClock();
   state.penalties += 1;
   state.fuseRemainingMs = Math.max(0, state.fuseRemainingMs - PASS_PENALTY_MS);
-  if (els.passCounterBadge) els.passCounterBadge.textContent = `${t('passCountLabel')} ${pad2(state.penalties)}`;
+  updatePlayBadges();
   SoundEngine.playPassAlarm();
   vibrate([55, 35, 55]);
 
@@ -4021,7 +4287,9 @@ function handlePassPenalty() {
 function detonate() {
   if (roundState === 'boom') return;
   clearTimers();
+  resetAbortConfirm();
   releaseWakeLock();
+  state.pausedByHide = false;
   roundState = 'boom';
 
   SoundEngine.playDetonate();
@@ -4051,8 +4319,10 @@ function detonate() {
 
 function abortRound() {
   clearTimers();
+  resetAbortConfirm();
   releaseWakeLock();
   SoundEngine.suspendIdle();
+  state.pausedByHide = false;
   roundState = 'setup';
   els.blastFlash?.classList.remove('is-flashing', 'is-penalty');
   els.dialHousing?.classList.remove('is-beat', 'is-penalized');
@@ -4107,9 +4377,9 @@ function bindEvents() {
     else SoundEngine.playRelayClick();
   });
 
-  els.btnShareTop.addEventListener('click', () => {
-    shareText(`${t('appTitle')} — ${t('hiddenFuseNote')}`);
-  });
+  if (els.btnEditCustom) {
+    els.btnEditCustom.addEventListener('click', openCustomEditor);
+  }
 
   els.language.addEventListener('change', () => {
     const value = els.language.value;
@@ -4148,7 +4418,7 @@ function bindEvents() {
   els.btnStart.addEventListener('click', startRound);
   els.btnNext.addEventListener('click', handleNextPlayer);
   els.btnPass.addEventListener('click', handlePassPenalty);
-  els.btnAbort.addEventListener('click', abortRound);
+  els.btnAbort.addEventListener('click', requestAbortConfirm);
   els.btnPlayAgain.addEventListener('click', startRound);
   els.btnBackSetup.addEventListener('click', abortRound);
 
@@ -4188,7 +4458,12 @@ function bindEvents() {
   document.addEventListener('keydown', event => {
     if (els.helpDialog?.open) return;
     if (event.target && /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return;
-    if (roundState === 'armed') {
+    if (roundState === 'setup') {
+      if (event.key === 'Enter' && (!event.target || event.target.tagName !== 'BUTTON')) {
+        event.preventDefault();
+        startRound();
+      }
+    } else if (roundState === 'armed') {
       if (event.code === 'Space' || event.key === 'Enter') {
         if (event.target && event.target.tagName === 'BUTTON' && event.target.id === 'btnPass') return;
         if (event.target && event.target.tagName === 'BUTTON' && event.target.id === 'btnAbort') return;
@@ -4201,18 +4476,40 @@ function bindEvents() {
         event.preventDefault();
         abortRound();
       }
-    } else if (roundState === 'boom' && event.key === 'Escape') {
-      event.preventDefault();
-      abortRound();
+    } else if (roundState === 'boom') {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        abortRound();
+      } else if (event.code === 'Space' || event.key === 'Enter') {
+        if (event.target && event.target.tagName === 'BUTTON' && (event.target.id === 'btnBackSetup' || event.target.id === 'btnShareBoom')) return;
+        event.preventDefault();
+        startRound();
+      }
     }
   });
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') {
+      if (roundState === 'armed') {
+        updateRemainingFromClock();
+        clearTimers();
+        state.pausedByHide = true;
+      }
       SoundEngine.suspendIdle();
       releaseWakeLock();
     } else if (roundState === 'armed') {
       requestWakeLock();
+      if (state.pausedByHide) {
+        state.pausedByHide = false;
+        state.lastTickAt = performance.now();
+        if (state.fuseRemainingMs <= 0) {
+          detonate();
+        } else {
+          scheduleDetonation();
+          scheduleNextBeat();
+          showToast(t('resumedNotice'));
+        }
+      }
     }
   });
 

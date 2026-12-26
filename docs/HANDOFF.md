@@ -1,7 +1,7 @@
 # 專案交接（blackbox-bomb）
 
 ## 目標與使用情境
-- 產品名稱：`blackbox-bomb`（黑盒子定時炸彈｜Blackbox Bomb），`v001 · Beta`。
+- 產品名稱：`blackbox-bomb`（黑盒子定時炸彈｜Blackbox Bomb），`v002 · Beta`。
 - 定位：A 級隱藏秒數心跳加速傳手機接龍遊戲，適用於飯局聚會、露營車上無酒精、家庭親子與極速分類破冰，100% 純靜態離線可用、無摔機風險。
 
 ## 使用者已確認的偏好、專案例外及原因
@@ -50,8 +50,13 @@ node tools/smoke.mjs
 - GoatCounter：`https://taione.goatcounter.com/count`，僅於 `https://peterkuo.github.io/blackbox-bomb/` 連線開啟時以固定路徑 `/blackbox-bomb/` 匿名送出一次。
 
 ## 已測項目與結果、實機待測項目
+- **2026-12-26 `v002` 修繕（依 `docs/REVIEW.md` Top 3 與關鍵 Bug）**：
+  - 進行中頂欄鎖定防誤觸（`roundState === 'armed'` 隱藏 `#language`、`#help` 僅留 `#btnSound`），移除頂欄重複的 `#btnShareTop`，`#btnAbort` 改為兩段式點擊確認並補足 `44px` 熱區（R099/R100）。
+  - 統一 PASS 懲罰計數語意：`#passCounterBadge` 改為 `−3s ×N` 並修正 `updatePlayBadges()` 讀取 `state.penalties`；單題自訂牌組禁用 `#btnPass` 避免白扣 3 秒。
+  - 小手機首屏瘦身（緊湊內距與按鈕高度、`@media (hover: none), (pointer: coarse)` 隱藏 `.key-hint`）＋點擊空自訂題庫或新增的「編輯」鈕直達 `#customWordsInput`；補齊設定頁與結算頁 `Enter`/`Space` 鍵盤流與 R098 `popover="manual"` Top Layer Toast。
+  - 視覺脈動外擴至 `#dialHousing` 與題卡外緣光暈、新增靜音模式標籤 `#muteAlertBadge` 與開局靜音 Toast、以及 `visibilitychange` 切背景凍結剩餘引信時間並於回前景恢復提示；18 語系補齊 6 組新鍵值並重建 `offline.html`。
 - `node --test tools/verify.mjs`：21/21 通過。
-- `webapp-kit/tools/stability-lint.mjs blackbox-bomb --strict`：0 error, 0 warn。
+- `webapp-kit/tools/stability-lint.mjs blackbox-bomb`：0 error(s), 0 warn(s)。
 - `webapp-kit/tools/stability-smoke.mjs blackbox-bomb`：5/5 gates 通過。
 - 無頭 Edge CDP 完整 E2E：手機 `390×844`（`zh-TW`／`de`／`ar` RTL）、桌機 `1280×800` 鍵盤快捷鍵（`Space`/`P`/`Esc`）、`file://offline.html`、防連點 220ms 去抖、隱藏秒數零洩漏、PASS −3s 引爆、最長連勝紀錄持久化、同題接龍模式、自訂題庫 CRUD 均全數通過且截圖視覺檢視 OK。
 - 正式站直連註記：GitHub API 確認 `status: built` 且遠端 `version.js` 為 `v001`；本機執行環境連往 `peterkuo.github.io:443` 逾時（與同機其他 App 狀態一致），待外部網路／手機實機直接開啟正式網址複核。

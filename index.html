@@ -52,13 +52,6 @@
             <path d="m16 9 6 6"/>
           </svg>
         </button>
-        <button id="btnShareTop" class="icon-btn" type="button" aria-label="Share">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 3v12"/>
-            <path d="m7 8 5-5 5 5"/>
-            <path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>
-          </svg>
-        </button>
         <select id="language" aria-label="Language"></select>
         <button id="help" class="icon-btn help-btn" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
@@ -70,7 +63,10 @@
         <div class="instrument-panel">
           <div class="section-head">
             <h2 id="packHeading" data-text="pickPack">Prompt Deck</h2>
-            <span id="deckCountMeta" class="meta-num" dir="ltr">140</span>
+            <div class="section-head-meta">
+              <button id="btnEditCustom" class="edit-custom-btn" type="button" data-text="editCustom" hidden>Edit</button>
+              <span id="deckCountMeta" class="meta-num" dir="ltr">140</span>
+            </div>
           </div>
           <div id="packGrid" class="pack-grid" role="radiogroup" aria-labelledby="packHeading"></div>
         </div>
@@ -152,6 +148,7 @@
               <span data-text="armedStatus">ARMED</span>
             </span>
             <span id="playRangeBadge" class="range-chip" dir="ltr">20–45s</span>
+            <span id="muteAlertBadge" class="mute-chip" data-text="mutedMode" hidden>MUTED</span>
           </div>
           <div class="hud-right" dir="ltr">
             <span class="relay-counter" aria-live="polite">
@@ -178,7 +175,7 @@
           <div id="promptCard" class="prompt-card" role="region" aria-live="polite">
             <div class="prompt-meta-row">
               <span id="playPackBadge" class="card-tag"></span>
-              <span id="passCounterBadge" class="card-tag pass-tag" dir="ltr">PASS 00</span>
+              <span id="passCounterBadge" class="card-tag pass-tag" dir="ltr">−3s ×0</span>
             </div>
             <div id="promptText" class="prompt-text">—</div>
             <div class="prompt-foot">
@@ -269,7 +266,7 @@
     </main>
   </div>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" hidden></div>
 
   <dialog id="helpDialog" aria-labelledby="guide">
     <form method="dialog">

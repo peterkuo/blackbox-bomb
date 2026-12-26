@@ -6,7 +6,7 @@ More free offline tools: https://peterkuo.github.io/webApps/
 
 **Blackbox Bomb** is a minimalist, zero-dependency, 100% offline pass-the-phone party game with a hidden fuse. Designed like a quiet matte mechanical timer (Dieter Rams / Braun inspired), exact remaining time is **never** shown during play—only an accelerating WebAudio heartbeat tick and concentric radial pulse warn the table that detonation is near.
 
-> Current release: `v001 · Beta`
+> Current release: `v002 · Beta`
 
 ## Key Features
 

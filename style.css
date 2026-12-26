@@ -15,7 +15,7 @@
   --signal: #e24a2b;
   --signal-deep: #b8371c;
   --amber: #d49022;
-  --top-gap: 14px;
+  --top-gap: 10px;
   --radius-sm: 10px;
   --radius-md: 16px;
   --radius-lg: 22px;
@@ -77,11 +77,11 @@ html, body {
   padding:
     calc(env(safe-area-inset-top, 0px) + var(--top-gap))
     max(16px, env(safe-area-inset-right, 0px))
-    max(20px, env(safe-area-inset-bottom, 0px))
+    max(16px, env(safe-area-inset-bottom, 0px))
     max(16px, env(safe-area-inset-left, 0px));
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
 }
 
 /* Header */
@@ -90,7 +90,7 @@ html, body {
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
-  padding-bottom: 12px;
+  padding-bottom: 10px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -182,7 +182,7 @@ html, body {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
 }
 
 /* Setup Panels */
@@ -190,10 +190,10 @@ html, body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: 16px;
+  padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -203,6 +203,29 @@ html, body {
   justify-content: space-between;
   gap: 8px;
 }
+
+.section-head-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.edit-custom-btn {
+  appearance: none;
+  min-height: 28px;
+  padding: 2px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface-sunk);
+  color: var(--ivory);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.edit-custom-btn:hover { background: var(--surface-raised); }
+.edit-custom-btn:focus-visible { outline: 2px solid var(--ivory); outline-offset: 2px; }
 
 .section-head h2 {
   margin: 0;
@@ -234,9 +257,9 @@ html, body {
   flex-direction: column;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 6px;
-  min-height: 68px;
-  padding: 12px 13px;
+  gap: 3px;
+  min-height: 54px;
+  padding: 9px 11px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--surface-sunk);
@@ -274,12 +297,15 @@ html, body {
 .setup-row {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 14px;
+  gap: 10px;
 }
 
 @media (min-width: 640px) {
+  .screen { gap: 14px; }
+  .instrument-panel { padding: 16px; gap: 12px; }
+  .pack-btn { min-height: 64px; padding: 11px 13px; gap: 5px; }
   .pack-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .setup-row { grid-template-columns: 1.15fr 1fr; }
+  .setup-row { grid-template-columns: 1.15fr 1fr; gap: 14px; }
 }
 
 .fuse-grid {
@@ -300,15 +326,15 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  min-height: 58px;
-  padding: 10px 8px;
+  gap: 2px;
+  min-height: 46px;
+  padding: 7px 6px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--surface-sunk);
   color: var(--ink);
   font: inherit;
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   text-align: center;
   cursor: pointer;
   transition: background 120ms ease, border-color 120ms ease;
@@ -369,14 +395,14 @@ html, body {
   justify-content: center;
   gap: 10px;
   width: 100%;
-  min-height: 62px;
-  padding: 14px 20px;
+  min-height: 54px;
+  padding: 12px 20px;
   border: 1px solid var(--signal);
   border-radius: var(--radius-md);
   background: var(--signal);
   color: #fff;
   font: inherit;
-  font-size: 1.08rem;
+  font-size: 1.06rem;
   font-weight: 700;
   letter-spacing: 0.01em;
   cursor: pointer;
@@ -394,6 +420,10 @@ html, body {
   font-size: 0.78rem;
   color: var(--ink-dim);
   overflow-wrap: anywhere;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .key-hint { display: none; }
 }
 
 /* ==================== ACTIVE PLAY ==================== */
@@ -455,6 +485,18 @@ html, body {
   background: var(--surface-sunk);
 }
 
+.mute-chip {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--amber);
+  padding: 5px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 144, 34, 0.55);
+  background: rgba(212, 144, 34, 0.12);
+}
+
 .relay-counter {
   display: inline-flex;
   align-items: center;
@@ -473,7 +515,7 @@ html, body {
 
 .hud-abort-btn {
   appearance: none;
-  min-height: 38px;
+  min-height: 44px;
   padding: 0 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -482,9 +524,16 @@ html, body {
   font: inherit;
   font-size: 0.82rem;
   cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
 }
 
 .hud-abort-btn:hover { color: var(--ink); border-color: var(--border-strong); background: var(--surface); }
+.hud-abort-btn.is-confirming {
+  border-color: var(--signal);
+  background: rgba(226, 74, 43, 0.18);
+  color: #ffb8aa;
+  font-weight: 700;
+}
 
 /* Centerpiece Radial Dial + Ceramic Ivory Prompt Card */
 .dial-housing {
@@ -494,17 +543,28 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px 8px;
+  padding: 20px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface-sunk);
   overflow: hidden;
-  transition: border-color 180ms ease;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
 }
 
-.dial-housing[data-tension="mid"] { border-color: rgba(212, 144, 34, 0.48); }
-.dial-housing[data-tension="high"] { border-color: rgba(226, 74, 43, 0.72); }
-.dial-housing.is-penalized { border-color: var(--signal); }
+.dial-housing[data-tension="mid"] { border-color: rgba(212, 144, 34, 0.56); }
+.dial-housing[data-tension="high"] { border-color: rgba(226, 74, 43, 0.82); }
+.dial-housing.is-beat[data-tension="low"] {
+  box-shadow: inset 0 0 0 1px rgba(242, 239, 232, 0.18), 0 0 24px rgba(242, 239, 232, 0.08);
+}
+.dial-housing.is-beat[data-tension="mid"] {
+  box-shadow: inset 0 0 0 2px rgba(212, 144, 34, 0.42), 0 0 32px rgba(212, 144, 34, 0.24);
+  background: #1d1b17;
+}
+.dial-housing.is-beat[data-tension="high"] {
+  box-shadow: inset 0 0 0 2px rgba(226, 74, 43, 0.72), 0 0 42px rgba(226, 74, 43, 0.38);
+  background: #221615;
+}
+.dial-housing.is-penalized { border-color: var(--signal); box-shadow: inset 0 0 0 2px var(--signal); }
 
 .dial-svg {
   position: absolute;
@@ -561,9 +621,9 @@ html, body {
 .prompt-card {
   position: relative;
   z-index: 2;
-  width: min(100%, 490px);
-  min-height: 196px;
-  padding: 18px 22px;
+  width: min(92%, 440px);
+  min-height: 184px;
+  padding: 16px 20px;
   border-radius: var(--radius-md);
   background: var(--ivory);
   color: var(--ivory-ink);
@@ -572,8 +632,16 @@ html, body {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 14px;
-  transition: transform 140ms ease;
+  gap: 12px;
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+.dial-housing.is-beat[data-tension="mid"] .prompt-card {
+  box-shadow: 0 0 0 2px rgba(212, 144, 34, 0.65), 0 12px 28px rgba(0, 0, 0, 0.38);
+}
+
+.dial-housing.is-beat[data-tension="high"] .prompt-card {
+  box-shadow: 0 0 0 3px rgba(226, 74, 43, 0.85), 0 12px 32px rgba(226, 74, 43, 0.3);
 }
 
 .prompt-card.is-swap {
@@ -598,6 +666,10 @@ html, body {
 .pass-tag {
   font-family: var(--mono);
   font-variant-numeric: tabular-nums;
+}
+
+.pass-tag.has-penalty {
+  color: var(--signal-deep);
 }
 
 .prompt-text {
@@ -658,6 +730,10 @@ html, body {
 
 .btn-pass:hover { background: rgba(226, 74, 43, 0.18); }
 .btn-pass:active { transform: translateY(1px); }
+.btn-pass:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
 
 .pass-cost {
   font-family: var(--mono);
@@ -879,11 +955,12 @@ html, body {
 
 .btn-ghost:hover { color: var(--ink); background: var(--surface); }
 
-/* Toast */
+/* Toast (R098 Top Layer popover) */
 .toast {
   position: fixed;
-  left: 50%;
-  bottom: max(24px, env(safe-area-inset-bottom, 0px));
+  inset: auto auto max(24px, env(safe-area-inset-bottom, 0px)) 50%;
+  margin: 0;
+  border: 0;
   transform: translateX(-50%);
   z-index: 120;
   padding: 9px 16px;
@@ -894,6 +971,8 @@ html, body {
   font-weight: 650;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
   pointer-events: none;
+  max-width: min(90vw, 420px);
+  text-align: center;
 }
 
 /* Help Dialog */
@@ -926,8 +1005,8 @@ dialog p { margin: 6px 0; font-size: 0.88rem; line-height: 1.5; color: var(--ink
 
 dialog #close {
   appearance: none;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--surface-sunk);

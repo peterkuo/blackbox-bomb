@@ -83,7 +83,13 @@ const messages = {
     "customCleared": "Custom deck cleared",
     "howTitle": "How to Play",
     "howText": "Pick a deck and hidden fuse range. Exact remaining time is never shown—only the heartbeat tick and pulse ring speed up as detonation nears. Give one answer, tap the giant NEXT PLAYER bar, and pass the phone. Stuck? Tap PASS to swap prompts immediately, but the fuse drops by 3 seconds.",
-    "promptLangNote": "Built-in prompts: English & Traditional Chinese."
+    "promptLangNote": "Built-in prompts: English & Traditional Chinese.",
+    "abortConfirm": "Tap again",
+    "mutedMode": "MUTED",
+    "mutedToast": "Sound muted — watch the pulse",
+    "resumedNotice": "Fuse resumed",
+    "singlePromptPass": "Need at least 2 prompts to PASS",
+    "editCustom": "Edit"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -167,7 +173,13 @@ const messages = {
     "customCleared": "已清除自訂題庫",
     "howTitle": "玩法說明",
     "howText": "選好題庫與隱藏引爆區間即可開局。畫面絕不顯示精準剩餘秒數，只能靠逐漸加速的機械滴答心跳音與脈動光環逼近高潮。回答完畢按下整面下方超大「下一位」鍵再傳給旁邊的人；卡詞可按「PASS（−3s）」，立刻換題但隱藏引信直接縮短 3 秒。",
-    "promptLangNote": "內建題庫提供繁體中文與英文。"
+    "promptLangNote": "內建題庫提供繁體中文與英文。",
+    "abortConfirm": "再按終止",
+    "mutedMode": "靜音",
+    "mutedToast": "靜音中：請留意畫面脈動與震動",
+    "resumedNotice": "已恢復引信計時",
+    "singlePromptPass": "至少需要 2 題才能 PASS 換題",
+    "editCustom": "編輯"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -251,7 +263,13 @@ const messages = {
     "customCleared": "已清除自定义题库",
     "howTitle": "玩法说明",
     "howText": "选好题库和隐藏引爆区间即可开始。界面不显示精准剩余秒数，仅通过加速滴答心跳音和光环脉动提示紧迫感。答完点击下方超大“下一位”按钮再传递；卡壳可点“PASS（−3s）”，立即换题但引信缩短 3 秒。",
-    "promptLangNote": "内置题库提供中文与英文。"
+    "promptLangNote": "内置题库提供中文与英文。",
+    "abortConfirm": "再按终止",
+    "mutedMode": "静音",
+    "mutedToast": "静音中：请留意画面脉动与震动",
+    "resumedNotice": "已恢复引信计时",
+    "singlePromptPass": "至少需要 2 题才能 PASS 换题",
+    "editCustom": "编辑"
   },
   "ja": {
     "name": "日本語",
@@ -335,7 +353,13 @@ const messages = {
     "customCleared": "削除しました",
     "howTitle": "遊び方",
     "howText": "残り秒数は表示されません。速くなる鼓動音とリングだけを頼りに答えて「次の人へ」を押して渡しましょう。詰まったら PASS（−3秒）。",
-    "promptLangNote": "内蔵お題は英語・繁体字中国語です。"
+    "promptLangNote": "内蔵お題は英語・繁体字中国語です。",
+    "abortConfirm": "もう一度押す",
+    "mutedMode": "消音",
+    "mutedToast": "消音中：画面の脈動と振動に注目",
+    "resumedNotice": "タイマー再開",
+    "singlePromptPass": "PASSには2問以上必要です",
+    "editCustom": "編集"
   },
   "ko": {
     "name": "한국어",
@@ -419,7 +443,13 @@ const messages = {
     "customCleared": "삭제 완료",
     "howTitle": "게임 방법",
     "howText": "정확한 남은 시간은 보이지 않습니다. 빨라지는 틱 소리와 링에 맞춰 답한 뒤 ‘다음 사람’을 눌러 넘기세요. PASS는 3초 단축됩니다.",
-    "promptLangNote": "기본 주제는 영어 및 번체 중국어로 제공됩니다."
+    "promptLangNote": "기본 주제는 영어 및 번체 중국어로 제공됩니다.",
+    "abortConfirm": "한 번 더 탭",
+    "mutedMode": "음소거",
+    "mutedToast": "음소거됨 — 화면 펄스와 진동 확인",
+    "resumedNotice": "타이머 재개됨",
+    "singlePromptPass": "PASS하려면 최소 2개 문제가 필요합니다",
+    "editCustom": "편집"
   },
   "es": {
     "name": "Español",
@@ -503,7 +533,13 @@ const messages = {
     "customCleared": "Borrado",
     "howTitle": "Cómo jugar",
     "howText": "Nunca se muestra el tiempo exacto. Responde y pulsa SIGUIENTE antes de que el latido llegue al final. PASS cambia de tema pero resta 3 segundos.",
-    "promptLangNote": "Temas integrados: inglés y chino tradicional."
+    "promptLangNote": "Temas integrados: inglés y chino tradicional.",
+    "abortConfirm": "Toca otra vez",
+    "mutedMode": "SILENCIO",
+    "mutedToast": "Sin sonido — sigue el pulso visual",
+    "resumedNotice": "Mecha reanudada",
+    "singlePromptPass": "Se necesitan al menos 2 temas para PASS",
+    "editCustom": "Editar"
   },
   "pt": {
     "name": "Português",
@@ -587,7 +623,13 @@ const messages = {
     "customCleared": "Limpo",
     "howTitle": "Como jogar",
     "howText": "O tempo exato fica oculto. Responda e toque em PRÓXIMO antes que o pulso chegue ao fim. PASS reduz 3 segundos.",
-    "promptLangNote": "Temas integrados: inglês e chinês tradicional."
+    "promptLangNote": "Temas integrados: inglês e chinês tradicional.",
+    "abortConfirm": "Toque de novo",
+    "mutedMode": "MUDO",
+    "mutedToast": "Sem som — observe o pulso visual",
+    "resumedNotice": "Pavio retomado",
+    "singlePromptPass": "Precisa de pelo menos 2 temas para PASS",
+    "editCustom": "Editar"
   },
   "fr": {
     "name": "Français",
@@ -671,7 +713,13 @@ const messages = {
     "customCleared": "Effacé",
     "howTitle": "Comment jouer",
     "howText": "Le temps restant est caché. Répondez puis appuyez sur SUIVANT avant l’explosion. PASS change de thème mais retire 3 secondes.",
-    "promptLangNote": "Thèmes intégrés : anglais et chinois traditionnel."
+    "promptLangNote": "Thèmes intégrés : anglais et chinois traditionnel.",
+    "abortConfirm": "Appuyer encore",
+    "mutedMode": "MUET",
+    "mutedToast": "Son coupé — suivez la pulsation",
+    "resumedNotice": "Mèche reprise",
+    "singlePromptPass": "Au moins 2 thèmes requis pour PASS",
+    "editCustom": "Modifier"
   },
   "de": {
     "name": "Deutsch",
@@ -755,7 +803,13 @@ const messages = {
     "customCleared": "Gelöscht",
     "howTitle": "Spielregeln",
     "howText": "Die Restzeit bleibt verborgen. Antworten und WEITER tippen, bevor der Takt explodiert. PASS verkürzt die Zeit um 3 Sekunden.",
-    "promptLangNote": "Integrierte Begriffe: Englisch & traditionelles Chinesisch."
+    "promptLangNote": "Integrierte Begriffe: Englisch & traditionelles Chinesisch.",
+    "abortConfirm": "Nochmal tippen",
+    "mutedMode": "STUMM",
+    "mutedToast": "Stummgeschaltet — achte auf den Puls",
+    "resumedNotice": "Zünder fortgesetzt",
+    "singlePromptPass": "Mindestens 2 Themen für PASS nötig",
+    "editCustom": "Bearbeiten"
   },
   "it": {
     "name": "Italiano",
@@ -839,7 +893,13 @@ const messages = {
     "customCleared": "Cancellato",
     "howTitle": "Come si gioca",
     "howText": "Il tempo residuo resta nascosto. Rispondi e tocca AVANTI prima dell’esplosione. PASS riduce la miccia di 3 secondi.",
-    "promptLangNote": "Temi integrati: inglese e cinese tradizionale."
+    "promptLangNote": "Temi integrati: inglese e cinese tradizionale.",
+    "abortConfirm": "Tocca ancora",
+    "mutedMode": "MUTO",
+    "mutedToast": "Audio muto — segui la pulsazione",
+    "resumedNotice": "Miccia ripresa",
+    "singlePromptPass": "Servono almeno 2 temi per PASS",
+    "editCustom": "Modifica"
   },
   "ru": {
     "name": "Русский",
@@ -923,7 +983,13 @@ const messages = {
     "customCleared": "Очищено",
     "howTitle": "Как играть",
     "howText": "Точное время скрыто. Ответьте и нажмите ДАЛЕЕ, пока пульс не ускорится до взрыва. PASS отнимает 3 секунды.",
-    "promptLangNote": "Встроенные темы: английский и традиционный китайский."
+    "promptLangNote": "Встроенные темы: английский и традиционный китайский.",
+    "abortConfirm": "Нажмите ещё раз",
+    "mutedMode": "БЕЗ ЗВУКА",
+    "mutedToast": "Звук выкл. — следите за пульсацией",
+    "resumedNotice": "Таймер возобновлён",
+    "singlePromptPass": "Для PASS нужно минимум 2 темы",
+    "editCustom": "Изм."
   },
   "tr": {
     "name": "Türkçe",
@@ -1007,7 +1073,13 @@ const messages = {
     "customCleared": "Temizlendi",
     "howTitle": "Nasıl oynanır",
     "howText": "Kalan süre gizlidir. Cevaplayıp SONRAKİ tuşuna basın. PASS süreyi 3 saniye kısaltır.",
-    "promptLangNote": "Yerleşik konular: İngilizce ve Geleneksel Çince."
+    "promptLangNote": "Yerleşik konular: İngilizce ve Geleneksel Çince.",
+    "abortConfirm": "Tekrar dokun",
+    "mutedMode": "SESSİZ",
+    "mutedToast": "Ses kapalı — görsel nabzı izle",
+    "resumedNotice": "Fitil devam ediyor",
+    "singlePromptPass": "PASS için en az 2 konu gerekli",
+    "editCustom": "Düzenle"
   },
   "ar": {
     "name": "العربية",
@@ -1091,7 +1163,13 @@ const messages = {
     "customCleared": "تم المسح",
     "howTitle": "طريقة اللعب",
     "howText": "الوقت المتبقي مخفي تمامًا. أجب ثم اضغط التالي قبل الانفجار. زر PASS يبدّل السؤال وينقص 3 ثوانٍ.",
-    "promptLangNote": "الأسئلة المدمجة بالإنجليزية والصينية التقليدية."
+    "promptLangNote": "الأسئلة المدمجة بالإنجليزية والصينية التقليدية.",
+    "abortConfirm": "اضغط مجدداً",
+    "mutedMode": "صامت",
+    "mutedToast": "الصوت مكتوم — راقب النبض البصري",
+    "resumedNotice": "تم استئناف الفتيل",
+    "singlePromptPass": "تحتاج إلى موضوعين على الأقل للتخطي",
+    "editCustom": "تعديل"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1175,7 +1253,13 @@ const messages = {
     "customCleared": "हटाया गया",
     "howTitle": "कैसे खेलें",
     "howText": "शेष समय छिपा रहता है। जवाब देकर ‘अगला खिलाड़ी’ दबाएँ। PASS से 3 सेकंड घटते हैं।",
-    "promptLangNote": "बिल्ट-इन प्रश्न अंग्रेज़ी और पारंपरिक चीनी में हैं।"
+    "promptLangNote": "बिल्ट-इन प्रश्न अंग्रेज़ी और पारंपरिक चीनी में हैं।",
+    "abortConfirm": "फिर से टैप करें",
+    "mutedMode": "म्यूट",
+    "mutedToast": "आवाज़ बंद है — स्क्रीन पल्स देखें",
+    "resumedNotice": "फ्यूज़ फिर शुरू",
+    "singlePromptPass": "PASS के लिए कम से कम 2 विषय चाहिए",
+    "editCustom": "संपादित"
   },
   "bn": {
     "name": "বাংলা",
@@ -1259,7 +1343,13 @@ const messages = {
     "customCleared": "মুছে ফেলা হয়েছে",
     "howTitle": "খেলার নিয়ম",
     "howText": "বাকি সময় গোপন থাকে। উত্তর দিয়ে পরের জন বোতামে চাপুন। PASS দিলে ৩ সেকেন্ড কমে যায়।",
-    "promptLangNote": "বিল্ট-ইন প্রশ্ন ইংরেজি ও প্রথাগত চীনা ভাষায়।"
+    "promptLangNote": "বিল্ট-ইন প্রশ্ন ইংরেজি ও প্রথাগত চীনা ভাষায়।",
+    "abortConfirm": "আবার ট্যাপ করুন",
+    "mutedMode": "মিউট",
+    "mutedToast": "শব্দ বন্ধ — স্ক্রিন পালস দেখুন",
+    "resumedNotice": "ফিউজ আবার শুরু",
+    "singlePromptPass": "PASS-এর জন্য কমপক্ষে ২টি বিষয় দরকার",
+    "editCustom": "সম্পাদনা"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1343,7 +1433,13 @@ const messages = {
     "customCleared": "Dihapus",
     "howTitle": "Cara main",
     "howText": "Sisa waktu selalu tersembunyi. Jawab lalu tekan BERIKUTNYA. PASS memotong waktu 3 detik.",
-    "promptLangNote": "Topik bawaan: Inggris & Mandarin Tradisional."
+    "promptLangNote": "Topik bawaan: Inggris & Mandarin Tradisional.",
+    "abortConfirm": "Ketuk lagi",
+    "mutedMode": "BISU",
+    "mutedToast": "Suara mati — perhatikan denyut layar",
+    "resumedNotice": "Sumbu dilanjutkan",
+    "singlePromptPass": "Perlu minimal 2 topik untuk PASS",
+    "editCustom": "Edit"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1427,7 +1523,13 @@ const messages = {
     "customCleared": "Đã xóa",
     "howTitle": "Cách chơi",
     "howText": "Thời gian còn lại được giấu kín. Trả lời xong bấm NGƯỜI TIẾP để chuyền máy. PASS sẽ trừ 3 giây.",
-    "promptLangNote": "Câu hỏi sẵn có: tiếng Anh và tiếng Trung phồn thể."
+    "promptLangNote": "Câu hỏi sẵn có: tiếng Anh và tiếng Trung phồn thể.",
+    "abortConfirm": "Chạm lần nữa",
+    "mutedMode": "TẮT TIẾNG",
+    "mutedToast": "Đã tắt tiếng — theo dõi nhịp sáng",
+    "resumedNotice": "Đã tiếp tục đếm",
+    "singlePromptPass": "Cần ít nhất 2 chủ đề để PASS",
+    "editCustom": "Sửa"
   },
   "th": {
     "name": "ไทย",
@@ -1511,7 +1613,13 @@ const messages = {
     "customCleared": "ล้างแล้ว",
     "howTitle": "วิธีเล่น",
     "howText": "เวลาที่เหลือจะถูกซ่อนไว้ ตอบเสร็จแล้วกดคนถัดไปก่อนระเบิด กด PASS เพื่อเปลี่ยนคำถามแต่ลดเวลา 3 วินาที",
-    "promptLangNote": "คำถามในเครื่อง: อังกฤษและจีนตัวเต็ม"
+    "promptLangNote": "คำถามในเครื่อง: อังกฤษและจีนตัวเต็ม",
+    "abortConfirm": "แตะอีกครั้ง",
+    "mutedMode": "ปิดเสียง",
+    "mutedToast": "ปิดเสียงอยู่ — ดูจังหวะแสงบนหน้าจอ",
+    "resumedNotice": "นับเวลาต่อแล้ว",
+    "singlePromptPass": "ต้องมีอย่างน้อย 2 คำถามเพื่อ PASS",
+    "editCustom": "แก้ไข"
   }
 };
 

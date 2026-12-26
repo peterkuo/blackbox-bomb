@@ -42,10 +42,14 @@ const state = {
   penaltyTimer: null,
   passes: 0,
   penalties: 0,
+  deckSize: 0,
   currentPrompt: '',
   deckPool: [],
   lastActionAt: 0,
   lastPassAt: 0,
+  pausedByHide: false,
+  abortConfirmPending: false,
+  abortConfirmTimer: null,
   wakeLock: null,
   toastTimer: null
 };
@@ -336,7 +340,6 @@ const els = {
   btnSound: document.getElementById('btnSound'),
   iconSoundOn: document.getElementById('iconSoundOn'),
   iconSoundOff: document.getElementById('iconSoundOff'),
-  btnShareTop: document.getElementById('btnShareTop'),
   language: document.getElementById('language'),
   help: document.getElementById('help'),
   helpDialog: document.getElementById('helpDialog'),
@@ -345,6 +348,7 @@ const els = {
   toast: document.getElementById('toast'),
   // Setup
   screenSetup: document.getElementById('screenSetup'),
+  btnEditCustom: document.getElementById('btnEditCustom'),
   deckCountMeta: document.getElementById('deckCountMeta'),
   packGrid: document.getElementById('packGrid'),
   fuseGroup: document.getElementById('fuseGroup'),
@@ -357,6 +361,7 @@ const els = {
   armedBadge: document.getElementById('armedBadge'),
   pulseDot: document.getElementById('pulseDot'),
   playRangeBadge: document.getElementById('playRangeBadge'),
+  muteAlertBadge: document.getElementById('muteAlertBadge'),
   playPasses: document.getElementById('playPasses'),
   btnAbort: document.getElementById('btnAbort'),
   dialHousing: document.getElementById('dialHousing'),
@@ -393,9 +398,28 @@ function showToast(text) {
   clearTimeout(state.toastTimer);
   els.toast.textContent = text;
   els.toast.hidden = false;
+  if (typeof els.toast.showPopover === 'function') {
+    try { els.toast.showPopover(); } catch { /* fallback to hidden attr */ }
+  }
   state.toastTimer = setTimeout(() => {
+    if (typeof els.toast.hidePopover === 'function') {
+      try { els.toast.hidePopover(); } catch { /* ignore */ }
+    }
     els.toast.hidden = true;
-  }, 1800);
+  }, 2000);
+}
+
+function openCustomEditor() {
+  if (els.customWordsInput) els.customWordsInput.value = state.customItems.join('\n');
+  updateDeckCountMeta();
+  if (els.customStatus) els.customStatus.textContent = '';
+  if (els.helpDialog && !els.helpDialog.open) els.helpDialog.showModal();
+  if (els.customWordsInput) {
+    els.customWordsInput.focus({ preventScroll: false });
+    if (typeof els.customWordsInput.scrollIntoView === 'function') {
+      els.customWordsInput.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
+  }
 }
 
 function buildDialTicks() {
@@ -468,11 +492,15 @@ function applyLanguage(lang) {
   }
 
   if (els.btnSound) els.btnSound.setAttribute('aria-label', t(state.soundEnabled ? 'soundOn' : 'soundOff'));
-  if (els.btnShareTop) els.btnShareTop.setAttribute('aria-label', t('share'));
   if (els.help) els.help.setAttribute('aria-label', t('help'));
   if (els.close) els.close.setAttribute('aria-label', t('close'));
   if (els.language) els.language.setAttribute('aria-label', t('language'));
-  if (els.btnAbort) els.btnAbort.setAttribute('aria-label', t('abort'));
+  if (els.btnAbort) {
+    const abortLabel = state.abortConfirmPending ? t('abortConfirm') : t('abort');
+    els.btnAbort.setAttribute('aria-label', abortLabel);
+    const span = els.btnAbort.querySelector('span');
+    if (span) span.textContent = abortLabel;
+  }
   if (els.nextSubLabel) els.nextSubLabel.textContent = t(state.turnMode === 'samePrompt' ? 'nextSubSame' : 'nextSubNew');
 
   populateLanguageSelect();
@@ -519,10 +547,14 @@ function renderPackGrid() {
       savePrefs();
       renderPackGrid();
       updateDeckCountMeta();
+      if (pack.id === 'custom' && state.customItems.length === 0) {
+        openCustomEditor();
+      }
     });
     frag.appendChild(btn);
   }
   els.packGrid.replaceChildren(frag);
+  if (els.btnEditCustom) els.btnEditCustom.hidden = state.packId !== 'custom';
 }
 
 function updateDeckCountMeta() {
@@ -558,14 +590,21 @@ function updateSoundUi() {
   }
   if (els.iconSoundOn) els.iconSoundOn.hidden = !state.soundEnabled;
   if (els.iconSoundOff) els.iconSoundOff.hidden = state.soundEnabled;
+  if (els.muteAlertBadge) els.muteAlertBadge.hidden = state.soundEnabled;
 }
 
 function updatePlayBadges() {
   const range = FUSE_RANGES[state.fuseKey] || FUSE_RANGES.standard;
   if (els.playRangeBadge) els.playRangeBadge.textContent = `${range[0]}–${range[1]}s`;
+  if (els.muteAlertBadge) els.muteAlertBadge.hidden = state.soundEnabled;
   if (els.playPackBadge) els.playPackBadge.textContent = getPackLabel(state.packId);
-  if (els.passCounterBadge) els.passCounterBadge.textContent = `${t('passCountLabel')} ${pad2(state.passes)}`;
+  if (els.passCounterBadge) {
+    els.passCounterBadge.textContent = `−3s ×${state.penalties}`;
+    els.passCounterBadge.classList.toggle('has-penalty', state.penalties > 0);
+    els.passCounterBadge.setAttribute('aria-label', `${t('penaltiesLabel')}: ${state.penalties}`);
+  }
   if (els.playPasses) els.playPasses.textContent = pad2(state.passes);
+  if (els.btnPass) els.btnPass.disabled = state.deckSize <= 1;
 }
 
 // ==================== Persistence ====================
@@ -605,6 +644,41 @@ function showScreen(name) {
   els.screenSetup.hidden = name !== 'setup';
   els.screenPlay.hidden = name !== 'play';
   els.screenBoom.hidden = name !== 'boom';
+  const isPlaying = name === 'play';
+  if (els.language) els.language.hidden = isPlaying;
+  if (els.help) els.help.hidden = isPlaying;
+}
+
+function resetAbortConfirm() {
+  clearTimeout(state.abortConfirmTimer);
+  state.abortConfirmTimer = null;
+  state.abortConfirmPending = false;
+  if (els.btnAbort) {
+    els.btnAbort.classList.remove('is-confirming');
+    els.btnAbort.setAttribute('aria-label', t('abort'));
+    const span = els.btnAbort.querySelector('span');
+    if (span) span.textContent = t('abort');
+  }
+}
+
+function requestAbortConfirm() {
+  if (roundState !== 'armed') {
+    abortRound();
+    return;
+  }
+  if (state.abortConfirmPending) {
+    abortRound();
+    return;
+  }
+  state.abortConfirmPending = true;
+  if (els.btnAbort) {
+    els.btnAbort.classList.add('is-confirming');
+    els.btnAbort.setAttribute('aria-label', t('abortConfirm'));
+    const span = els.btnAbort.querySelector('span');
+    if (span) span.textContent = t('abortConfirm');
+  }
+  clearTimeout(state.abortConfirmTimer);
+  state.abortConfirmTimer = setTimeout(resetAbortConfirm, 3000);
 }
 
 function clearTimers() {
@@ -705,15 +779,18 @@ function startRound() {
   const items = getPackItems(state.packId, state.lang, state.customItems);
   if (!items.length) {
     showToast(t('emptyCustom'));
-    if (els.helpDialog && !els.helpDialog.open) els.helpDialog.showModal();
+    openCustomEditor();
     return;
   }
 
   SoundEngine.ensure();
   clearTimers();
+  resetAbortConfirm();
   roundState = 'armed';
   state.passes = 0;
   state.penalties = 0;
+  state.deckSize = items.length;
+  state.pausedByHide = false;
   state.deckPool = shuffle(items);
   state.fuseTotalMs = computeHiddenFuseMs(state.fuseKey);
   state.fuseRemainingMs = state.fuseTotalMs;
@@ -730,6 +807,7 @@ function startRound() {
   drawNextPrompt(false);
   showScreen('play');
   requestWakeLock();
+  if (!state.soundEnabled) showToast(t('mutedToast'));
 
   scheduleDetonation();
   scheduleNextBeat();
@@ -763,6 +841,10 @@ function handleNextPlayer() {
 
 function handlePassPenalty() {
   if (roundState !== 'armed') return;
+  if (state.deckSize <= 1) {
+    showToast(t('singlePromptPass'));
+    return;
+  }
   const now = performance.now();
   if (now - state.lastPassAt < PASS_DEBOUNCE_MS) return;
   state.lastPassAt = now;
@@ -770,7 +852,7 @@ function handlePassPenalty() {
   updateRemainingFromClock();
   state.penalties += 1;
   state.fuseRemainingMs = Math.max(0, state.fuseRemainingMs - PASS_PENALTY_MS);
-  if (els.passCounterBadge) els.passCounterBadge.textContent = `${t('passCountLabel')} ${pad2(state.penalties)}`;
+  updatePlayBadges();
   SoundEngine.playPassAlarm();
   vibrate([55, 35, 55]);
 
@@ -805,7 +887,9 @@ function handlePassPenalty() {
 function detonate() {
   if (roundState === 'boom') return;
   clearTimers();
+  resetAbortConfirm();
   releaseWakeLock();
+  state.pausedByHide = false;
   roundState = 'boom';
 
   SoundEngine.playDetonate();
@@ -835,8 +919,10 @@ function detonate() {
 
 function abortRound() {
   clearTimers();
+  resetAbortConfirm();
   releaseWakeLock();
   SoundEngine.suspendIdle();
+  state.pausedByHide = false;
   roundState = 'setup';
   els.blastFlash?.classList.remove('is-flashing', 'is-penalty');
   els.dialHousing?.classList.remove('is-beat', 'is-penalized');
@@ -891,9 +977,9 @@ function bindEvents() {
     else SoundEngine.playRelayClick();
   });
 
-  els.btnShareTop.addEventListener('click', () => {
-    shareText(`${t('appTitle')} — ${t('hiddenFuseNote')}`);
-  });
+  if (els.btnEditCustom) {
+    els.btnEditCustom.addEventListener('click', openCustomEditor);
+  }
 
   els.language.addEventListener('change', () => {
     const value = els.language.value;
@@ -932,7 +1018,7 @@ function bindEvents() {
   els.btnStart.addEventListener('click', startRound);
   els.btnNext.addEventListener('click', handleNextPlayer);
   els.btnPass.addEventListener('click', handlePassPenalty);
-  els.btnAbort.addEventListener('click', abortRound);
+  els.btnAbort.addEventListener('click', requestAbortConfirm);
   els.btnPlayAgain.addEventListener('click', startRound);
   els.btnBackSetup.addEventListener('click', abortRound);
 
@@ -972,7 +1058,12 @@ function bindEvents() {
   document.addEventListener('keydown', event => {
     if (els.helpDialog?.open) return;
     if (event.target && /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return;
-    if (roundState === 'armed') {
+    if (roundState === 'setup') {
+      if (event.key === 'Enter' && (!event.target || event.target.tagName !== 'BUTTON')) {
+        event.preventDefault();
+        startRound();
+      }
+    } else if (roundState === 'armed') {
       if (event.code === 'Space' || event.key === 'Enter') {
         if (event.target && event.target.tagName === 'BUTTON' && event.target.id === 'btnPass') return;
         if (event.target && event.target.tagName === 'BUTTON' && event.target.id === 'btnAbort') return;
@@ -985,18 +1076,40 @@ function bindEvents() {
         event.preventDefault();
         abortRound();
       }
-    } else if (roundState === 'boom' && event.key === 'Escape') {
-      event.preventDefault();
-      abortRound();
+    } else if (roundState === 'boom') {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        abortRound();
+      } else if (event.code === 'Space' || event.key === 'Enter') {
+        if (event.target && event.target.tagName === 'BUTTON' && (event.target.id === 'btnBackSetup' || event.target.id === 'btnShareBoom')) return;
+        event.preventDefault();
+        startRound();
+      }
     }
   });
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') {
+      if (roundState === 'armed') {
+        updateRemainingFromClock();
+        clearTimers();
+        state.pausedByHide = true;
+      }
       SoundEngine.suspendIdle();
       releaseWakeLock();
     } else if (roundState === 'armed') {
       requestWakeLock();
+      if (state.pausedByHide) {
+        state.pausedByHide = false;
+        state.lastTickAt = performance.now();
+        if (state.fuseRemainingMs <= 0) {
+          detonate();
+        } else {
+          scheduleDetonation();
+          scheduleNextBeat();
+          showToast(t('resumedNotice'));
+        }
+      }
     }
   });
 
